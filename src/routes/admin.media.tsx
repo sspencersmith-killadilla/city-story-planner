@@ -31,7 +31,7 @@ function Media() {
       <h1 className="text-2xl font-extrabold">Media relations</h1>
       <section aria-labelledby="inq" className="rounded-lg border bg-card p-5">
         <h2 id="inq" className="font-bold">Press inquiry tracker</h2>
-        <div className="mt-3 overflow-x-auto"><table className="w-full text-sm"><thead className="text-left text-muted-foreground"><tr><th scope="col" className="py-2">Reporter</th><th scope="col">Topic</th><th scope="col">Deadline</th><th scope="col">Assignee</th><th scope="col">Status</th></tr></thead>
+        <div className="mt-3 overflow-x-auto" tabIndex={0} role="region" aria-label="Press inquiries table"><table className="w-full text-sm"><thead className="text-left text-muted-foreground"><tr><th scope="col" className="py-2">Reporter</th><th scope="col">Topic</th><th scope="col">Deadline</th><th scope="col">Assignee</th><th scope="col">Status</th></tr></thead>
           <tbody>{[...state.inquiries].sort((a, b) => a.deadline.localeCompare(b.deadline)).map((i) => (
             <tr key={i.id} className="border-t"><td className="py-2">{i.reporter}<br /><span className="text-muted-foreground">{i.outlet}</span></td><td>{i.topic}</td><td className="whitespace-nowrap">{fmtDate(i.deadline, { dateStyle: "medium", timeStyle: "short" })}</td><td>{i.assignee}</td>
               <td><select aria-label={`Status for ${i.topic}`} value={i.status} onChange={(e) => setStatus(i.id, e.target.value as PressInquiry["status"])} className="h-9 rounded-md border border-input bg-background px-2"><option value="new">New</option><option value="in_progress">In progress</option><option value="responded">Responded</option></select></td></tr>))}</tbody></table></div>

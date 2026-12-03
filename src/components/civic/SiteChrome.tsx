@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { AlertTriangle, Info, Siren, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { cityConfig } from "@/city.config";
+import { CommonWireLogo } from "./CommonWireLogo";
 import { useCivic } from "@/lib/store";
 import type { Severity } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -75,7 +76,7 @@ export function SiteHeader() {
           <ul className="flex flex-wrap gap-1">
             {links.map((l) => (
               <li key={l.to}>
-                <Link to={l.to} activeOptions={{ exact: l.to === "/" }} className="inline-flex min-h-10 items-center rounded-md px-3 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground data-[status=active]:bg-secondary data-[status=active]:text-secondary-foreground">
+                <Link to={l.to} activeOptions={{ exact: l.to === "/" }} className="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground data-[status=active]:bg-secondary data-[status=active]:text-secondary-foreground">
                   {l.label}
                 </Link>
               </li>
@@ -84,10 +85,10 @@ export function SiteHeader() {
         </nav>
         <div className="ml-auto flex items-center gap-2">
           <label htmlFor="lang" className="sr-only">{t("lang.label")}</label>
-          <select id="lang" value={state.lang} onChange={(e) => update((s) => ({ ...s, lang: e.target.value as "en" | "es" }))} className="h-10 rounded-md border border-input bg-background px-2 text-sm">
+          <select id="lang" value={state.lang} onChange={(e) => update((s) => ({ ...s, lang: e.target.value as "en" | "es" }))} className="h-11 rounded-md border border-input bg-background px-2 text-sm">
             {cityConfig.languages.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
           </select>
-          <Link to="/admin" className="inline-flex h-10 items-center rounded-md border px-3 text-sm font-medium hover:bg-muted">{t("nav.staff")}</Link>
+          <Link to="/admin" className="inline-flex h-11 items-center rounded-md border px-3 text-sm font-medium hover:bg-muted">{t("nav.staff")}</Link>
         </div>
       </div>
     </header>
@@ -109,7 +110,7 @@ export function SiteFooter() {
           <li><Link className="underline" to="/security">Security & accessibility</Link></li>
           <li><a className="underline" href="/feed.json">JSON feed</a> · <a className="underline" href="/rss.xml">RSS</a></li>
         </ul>
-        <p>Powered by CivicPulse, free and open-source (MIT) municipal communications software. Built to meet WCAG 2.1 AA.</p>
+        <div><CommonWireLogo /><p className="mt-2">Powered by CommonWire, free and open-source (MIT) municipal communications software. Built to meet WCAG 2.1 AA.</p></div>
       </div>
     </footer>
   );

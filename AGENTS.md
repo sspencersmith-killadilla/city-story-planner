@@ -29,9 +29,12 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
-## CivicPulse rules
+## CommonWire rules
 - All municipality identity (name, colors, departments, neighborhoods, languages) comes from `src/city.config.ts`; never hard-code city specifics in components. Why: one-file white-labeling.
-- Demo data lives in `src/lib/seed.ts` and is held in a browser store (`src/lib/store.tsx`, localStorage); `supabase/schema.sql` is the production schema for self-hosters. Why: standalone open-source app, runnable with zero backend.
+- Data lives in Lovable Cloud: content docs in `civic_docs` (collection,id,jsonb), plus `archive`, `subscribers`, `feedback`, `user_roles`. `src/lib/store.tsx` loads via RLS and persists diffs; never keep app data in localStorage (only the language preference). Why: shared persistent data.
+- Archive hashes are computed by the DB trigger `archive_guard` (pipe-joined payload, SHA-256); `entryPayload` in civic-logic must match it. Why: tamper evidence the client can't forge.
+- Subscriber sign-up/confirm/unsubscribe and shared-plan reads go through server functions in `src/lib/civic.functions.ts` (service role); staff role checks are server-side. Why: PII never reachable by anon.
+- Product name is CommonWire; the city identity still comes from city.config.ts. Why: white-label platform vs. city brand.
 - Archive entries are only ever appended via `appendArchive` (SHA-256 hash chain); never mutate title/body/hash of existing entries. Why: tamper evidence for public records.
 - Publishing is blocked when `lintContent` reports errors. Why: WCAG/plain-language gate.
 - Subscriber PII never appears in public routes, feeds or the archive. Why: privacy/TCPA.

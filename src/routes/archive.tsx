@@ -46,7 +46,7 @@ function ArchivePage() {
         <Button variant="outline" onClick={exportCsv}><Download aria-hidden />Export CSV</Button>
         <Button variant="outline" onClick={() => window.print()}><Printer aria-hidden />Print / save as PDF</Button>
       </div>
-      <div className="mt-4 overflow-x-auto rounded-lg border bg-card">
+      <div className="mt-4 overflow-x-auto rounded-lg border bg-card" tabIndex={0} role="region" aria-label="Archive records table">
         <table className="w-full text-sm">
           <caption className="sr-only">Archived communications, newest first</caption>
           <thead className="bg-surface text-left"><tr><th scope="col" className="p-3">#</th><th scope="col" className="p-3">Date</th><th scope="col" className="p-3">Type</th><th scope="col" className="p-3">Department</th><th scope="col" className="p-3">Title</th><th scope="col" className="p-3 text-right">Recipients</th><th scope="col" className="p-3">Fingerprint</th></tr></thead>

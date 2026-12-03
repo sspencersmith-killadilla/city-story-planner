@@ -1,4 +1,4 @@
-# CivicPulse
+# CommonWire
 
 **Free, open-source (MIT) municipal communications, public information and community marketing platform.**
 Build and share marketing plans, write a notice once and publish it to the web, email, SMS and social,
@@ -55,13 +55,13 @@ For production, connect Supabase:
 ## Docker self-host
 
 ```sh
-docker build -t civicpulse .
-docker run -p 3000:3000 --env-file .env civicpulse
+docker build -t commonwire .
+docker run -p 3000:3000 --env-file .env commonwire
 ```
 
 ## Single sign-on (Microsoft Entra ID)
 
-1. In Entra ID → App registrations, register "CivicPulse". Redirect URI: `https://<your-supabase>.supabase.co/auth/v1/callback`.
+1. In Entra ID → App registrations, register "CommonWire". Redirect URI: `https://<your-supabase>.supabase.co/auth/v1/callback`.
 2. Create a client secret. In Supabase → Auth → Providers → Azure, paste the client ID, secret and tenant URL `https://login.microsoftonline.com/<tenant-id>`.
 3. Set the `VITE_SUPABASE_*` variables. The "Sign in with Microsoft" button in the staff console then uses `signInWithOAuth({ provider: "azure" })` (`src/lib/sso.ts`).
 4. Map staff to roles in the `user_roles` table (`drafter`, `reviewer`, `publisher`).

@@ -21,7 +21,8 @@ export interface CivicState {
   afterActions: AfterActionReport[]; lang: "en" | "es";
 }
 
-const empty: CivicState = { posts: [], alerts: [], events: [], campaigns: [], plans: [], archive: [], subscribers: [], feedback: [], media: [], inquiries: [], assets: [], holding: [], audit: [], afterActions: [], lang: "en" };
+const emptyState = (): CivicState => ({ posts: [], alerts: [], events: [], campaigns: [], plans: [], archive: [], subscribers: [], feedback: [], media: [], inquiries: [], assets: [], holding: [], audit: [], afterActions: [], lang: "en" });
+const empty = emptyState();
 
 /** Fill fields older or hand-entered rows may omit. */
 export function normalizePost(p: Partial<Post> & Pick<Post, "id" | "title">): Post {
@@ -90,7 +91,7 @@ export function CivicStoreProvider({ children }: { children: ReactNode }) {
       role ? supabase.from("feedback").select("*") : Promise.resolve({ data: [] as never[] }),
     ]);
     if (docs.error) toast.error("Couldn't load city data. Please refresh.");
-    const next: CivicState = { ...empty, lang: ref.current.lang };
+    const next: CivicState = { ...emptyState(), lang: ref.current.lang };
     for (const row of docs.data ?? []) {
       const c = row.collection as DocCollection;
       if (!DOC_COLLECTIONS.includes(c)) continue;
@@ -108,7 +109,7 @@ export function CivicStoreProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    const lang = localStorage.getItem("civicpulse-lang");
+    const lang = localStorage.getItem("commonwire-lang");
     if (lang === "es" || lang === "en") commit({ ...ref.current, lang });
     void reload();
     const { data: sub } = supabase.auth.onAuthStateChange((event) => {
@@ -119,7 +120,7 @@ export function CivicStoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.lang = state.lang;
-    localStorage.setItem("civicpulse-lang", state.lang);
+    localStorage.setItem("commonwire-lang", state.lang);
   }, [state.lang]);
 
   const persist = useCallback(async (prev: CivicState, next: CivicState) => {

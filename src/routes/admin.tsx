@@ -1,5 +1,6 @@
 import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
+import { CommonWireLogo } from "@/components/civic/CommonWireLogo";
 import { StaffSignIn } from "@/components/civic/StaffSignIn";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -7,7 +8,7 @@ import { pageHead } from "@/lib/head";
 import { useCivic } from "@/lib/store";
 
 export const Route = createFileRoute("/admin")({
-  head: () => pageHead("Staff console", "CivicPulse staff console", true),
+  head: () => pageHead("Staff console", "CommonWire staff console", true),
   component: AdminLayout,
 });
 
@@ -38,7 +39,7 @@ function AdminLayout() {
       <div className="border-b bg-card">
         <div className="mx-auto max-w-7xl px-4 py-3">
           <div className="flex flex-wrap items-center gap-3">
-            <p className="mr-auto font-heading text-lg font-bold">Staff console</p>
+            <p className="mr-auto flex items-center gap-3"><CommonWireLogo /><span className="text-muted-foreground" aria-hidden>·</span><span className="font-heading text-lg font-bold">Staff console</span></p>
             <p className="text-sm text-muted-foreground">{user.name} · <strong className="text-foreground">{roleLabel}</strong></p>
             <Button variant="outline" onClick={signOut}>Sign out</Button>
           </div>

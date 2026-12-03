@@ -1,4 +1,4 @@
-# Contributing to CivicPulse
+# Contributing to CommonWire
 
 Cities: please contribute upstream instead of forking. Most customization belongs in `src/city.config.ts` and `src/i18n/`.
 

@@ -109,8 +109,8 @@ const icsDate = (iso: string) => new Date(iso).toISOString().replace(/[-:]/g, ""
 const icsEscape = (s: string) => s.replace(/\\/g, "\\\\").replace(/([,;])/g, "\\$1").replace(/\n/g, "\\n");
 export function toIcs(ev: CivicEvent, cityName: string): string {
   return [
-    "BEGIN:VCALENDAR", "VERSION:2.0", `PRODID:-//CivicPulse//${cityName}//EN`, "BEGIN:VEVENT",
-    `UID:${ev.id}@civicpulse`, `DTSTAMP:${icsDate(ev.start)}`, `DTSTART:${icsDate(ev.start)}`, `DTEND:${icsDate(ev.end)}`,
+    "BEGIN:VCALENDAR", "VERSION:2.0", `PRODID:-//CommonWire//${cityName}//EN`, "BEGIN:VEVENT",
+    `UID:${ev.id}@commonwire`, `DTSTAMP:${icsDate(ev.start)}`, `DTSTART:${icsDate(ev.start)}`, `DTEND:${icsDate(ev.end)}`,
     `SUMMARY:${icsEscape(ev.title)}`, `LOCATION:${icsEscape(ev.location)}`, `DESCRIPTION:${icsEscape(ev.description)}`,
     "END:VEVENT", "END:VCALENDAR",
   ].join("\r\n");

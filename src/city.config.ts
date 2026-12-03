@@ -1,5 +1,5 @@
 /**
- * CivicPulse white-label configuration.
+ * CommonWire white-label configuration.
  * Edit this ONE file to rebrand the platform for your municipality.
  */
 export type DepartmentId =

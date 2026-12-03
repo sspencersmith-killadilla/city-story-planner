@@ -1,4 +1,4 @@
--- CivicPulse schema for self-hosted Supabase. Run once in the SQL editor.
+-- CommonWire schema for self-hosted Supabase. Run once in the SQL editor.
 create extension if not exists pgcrypto;
 
 create type public.app_role as enum ('drafter', 'reviewer', 'publisher');

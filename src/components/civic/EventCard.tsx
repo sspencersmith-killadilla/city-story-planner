@@ -22,9 +22,9 @@ export function EventCard({ e }: { e: CivicEvent }) {
         <p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground"><MapPin className="size-4 shrink-0" aria-hidden />{e.location}</p>
         <p className="mt-2 text-sm">{e.description}</p>
         <div className="mt-3 flex flex-wrap gap-2">
-          <button onClick={() => download(`${e.id}.ics`, toIcs(e, cityConfig.cityName), "text/calendar")} className="inline-flex h-10 items-center gap-2 rounded-md border px-3 text-sm font-medium hover:bg-muted"><CalendarPlus className="size-4" aria-hidden />{t("cal.add")}<span className="sr-only">: {e.title}</span></button>
-          {e.rsvpUrl && <a href={e.rsvpUrl} className="inline-flex h-10 items-center gap-2 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground">{t("cal.rsvp")}<ExternalLink className="size-4" aria-hidden /><span className="sr-only">for {e.title}</span></a>}
-          {e.campaignSlug && <Link to="/campaigns/$slug" params={{ slug: e.campaignSlug }} className="inline-flex h-10 items-center px-2 text-sm underline">Campaign page</Link>}
+          <button onClick={() => download(`${e.id}.ics`, toIcs(e, cityConfig.cityName), "text/calendar")} className="inline-flex h-11 items-center gap-2 rounded-md border px-3 text-sm font-medium hover:bg-muted"><CalendarPlus className="size-4" aria-hidden />{t("cal.add")}<span className="sr-only">: {e.title}</span></button>
+          {e.rsvpUrl && <a href={e.rsvpUrl} className="inline-flex h-11 items-center gap-2 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground">{t("cal.rsvp")}<ExternalLink className="size-4" aria-hidden /><span className="sr-only">for {e.title}</span></a>}
+          {e.campaignSlug && <Link to="/campaigns/$slug" params={{ slug: e.campaignSlug }} className="inline-flex h-11 items-center px-2 text-sm underline">Campaign page</Link>}
         </div>
       </div>
     </li>

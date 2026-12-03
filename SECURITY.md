@@ -1,6 +1,6 @@
 # Security Policy
 
-Report vulnerabilities privately to security@civicpulse.example.org (do not open a public issue).
+Report vulnerabilities privately to security@commonwire.civicplexus.org (do not open a public issue).
 We acknowledge within 3 business days and aim to fix critical issues within 14 days.
 
 Design commitments:

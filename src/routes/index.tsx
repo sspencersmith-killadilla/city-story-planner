@@ -45,7 +45,7 @@ function Index() {
             <a href="/rss.xml" className="inline-flex h-11 items-center gap-2 rounded-md px-3 text-sm text-muted-foreground underline"><Rss className="size-4" aria-hidden />RSS</a>
           </div>
         </div>
-        <aside aria-labelledby="up-title" className="rounded-lg border bg-card p-5">
+        <section aria-labelledby="up-title" className="rounded-lg border bg-card p-5">
           <h2 id="up-title" className="font-bold">Coming up</h2>
           <ul className="mt-3 divide-y">
             {upcoming.map((e) => (
@@ -55,7 +55,7 @@ function Index() {
               </li>
             ))}
           </ul>
-        </aside>
+        </section>
       </section>
 
       <section aria-labelledby="campaigns-title" className="py-10">

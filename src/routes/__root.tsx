@@ -85,7 +85,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: `${cityConfig.cityName} Newsroom · CivicPulse` },
+      { title: `${cityConfig.cityName} Newsroom · CommonWire` },
       { name: "description", content: "Official news, alerts, events and public records from the city." },
       { name: "author", content: "Lovable" },
       { property: "og:title", content: `${cityConfig.cityName} Newsroom` },

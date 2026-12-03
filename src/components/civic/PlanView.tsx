@@ -23,7 +23,7 @@ export function PlanView({ plan }: { plan: MarketingPlan }) {
         <section aria-labelledby="k"><H id="k">Key messages</H><ul className="mt-3 list-disc pl-5">{plan.keyMessages.map((a) => <li key={a}>{a}</li>)}</ul></section>
       </div>
       <section aria-labelledby="t"><H id="t">Strategies & tactics</H>
-        <div className="mt-3 overflow-x-auto rounded-lg border"><table className="w-full text-sm"><caption className="sr-only">Tactics</caption>
+        <div className="mt-3 overflow-x-auto rounded-lg border" tabIndex={0} role="region" aria-label="Tactics table"><table className="w-full text-sm"><caption className="sr-only">Tactics</caption>
           <thead className="bg-surface text-left"><tr><th scope="col" className="p-3">Channel</th><th scope="col" className="p-3">Tactic</th><th scope="col" className="p-3">Owner</th><th scope="col" className="p-3">Due</th><th scope="col" className="p-3 text-right">Cost</th></tr></thead>
           <tbody>{plan.tactics.map((t) => <tr key={t.id} className="border-t"><td className="p-3 font-medium">{t.channel}</td><td className="p-3">{t.description}{t.campaignSlug && <span className="ml-2 rounded-sm bg-accent px-1.5 text-xs text-accent-foreground">linked campaign</span>}</td><td className="p-3">{t.owner}</td><td className="p-3 whitespace-nowrap">{t.due}</td><td className="p-3 text-right">{money(t.cost)}</td></tr>)}</tbody>
           <tfoot className="border-t bg-surface font-semibold"><tr><td colSpan={4} className="p-3">Planned spend of {money(plan.budget)} budget</td><td className="p-3 text-right">{money(spent)}</td></tr></tfoot>
