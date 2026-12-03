@@ -2,18 +2,21 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Printer } from "lucide-react";
 import { PlanView } from "@/components/civic/PlanView";
 import { Button } from "@/components/ui/button";
+import { getSharedPlan } from "@/lib/civic.functions";
 import { pageHead } from "@/lib/head";
-import { useCivic } from "@/lib/store";
+import type { MarketingPlan } from "@/lib/types";
 
 export const Route = createFileRoute("/share/plan/$token")({
+  loader: ({ params }) => getSharedPlan({ data: { token: params.token } }),
   head: () => pageHead("Shared marketing plan", "Read-only marketing plan shared by city communications staff.", true),
+  errorComponent: () => <div className="mx-auto max-w-3xl px-4 py-16"><h1 className="text-2xl font-bold">This plan couldn't be loaded.</h1></div>,
+  notFoundComponent: () => <div className="mx-auto max-w-3xl px-4 py-16"><h1 className="text-2xl font-bold">Plan not found.</h1></div>,
   component: SharedPlan,
 });
 
 function SharedPlan() {
-  const { token } = Route.useParams();
-  const { state } = useCivic();
-  const plan = state.plans.find((p) => p.shareToken === token);
+  const { planJson } = Route.useLoaderData();
+  const plan = planJson ? (JSON.parse(planJson) as MarketingPlan) : null;
   if (!plan) return <div className="mx-auto max-w-3xl px-4 py-16"><h1 className="text-2xl font-bold">This shared plan link is invalid or was revoked.</h1></div>;
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">

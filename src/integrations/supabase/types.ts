@@ -17,46 +17,49 @@ export type Database = {
       archive: {
         Row: {
           at: string
+          at_text: string | null
           author_id: string
           body: string
           department: string
           entry_id: string
-          hash: string
+          hash: string | null
           kind: string
           legal_hold: boolean
           metrics: NonNullable<Json>
-          prev_hash: string
+          prev_hash: string | null
           retention_years: number
           seq: number
           title: string
         }
         ComputedFields: never
         Insert: {
-          at: string
+          at?: string
+          at_text?: string | null
           author_id: string
           body: string
           department: string
           entry_id: string
-          hash: string
+          hash?: string | null
           kind: string
           legal_hold?: boolean
           metrics?: NonNullable<Json>
-          prev_hash: string
+          prev_hash?: string | null
           retention_years?: number
           seq?: number
           title: string
         }
         Update: {
           at?: string
+          at_text?: string | null
           author_id?: string
           body?: string
           department?: string
           entry_id?: string
-          hash?: string
+          hash?: string | null
           kind?: string
           legal_hold?: boolean
           metrics?: NonNullable<Json>
-          prev_hash?: string
+          prev_hash?: string | null
           retention_years?: number
           seq?: number
           title?: string

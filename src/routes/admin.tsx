@@ -1,9 +1,10 @@
-import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
-import { toast } from "sonner";
+import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { StaffSignIn } from "@/components/civic/StaffSignIn";
 import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
 import { pageHead } from "@/lib/head";
-import { signInWithMicrosoft, ssoConfigured } from "@/lib/sso";
-import { seed, useCivic } from "@/lib/store";
+import { useCivic } from "@/lib/store";
 
 export const Route = createFileRoute("/admin")({
   head: () => pageHead("Staff console", "CivicPulse staff console", true),
@@ -17,24 +18,29 @@ const tabs = [
 ] as const;
 
 function AdminLayout() {
-  const { state, update, reset } = useCivic();
-  const sso = async () => {
-    if (!ssoConfigured()) { toast.info("Microsoft sign-in isn't connected in this demo. See README → Single sign-on."); return; }
-    const { error } = await signInWithMicrosoft();
-    if (error) toast.error("Microsoft sign-in failed. Check the Entra ID setup.");
+  const { ready, signedIn, isStaff, user } = useCivic();
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  if (!ready) return <p className="mx-auto max-w-7xl px-4 py-16 text-muted-foreground" role="status">Loading…</p>;
+  if (!signedIn) return <StaffSignIn />;
+  const signOut = async () => {
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    await supabase.auth.signOut();
+    navigate({ to: "/admin", replace: true });
   };
+  if (!isStaff) return (
+    <div className="mx-auto max-w-md px-4 py-16"><h1 className="text-2xl font-bold">No staff role yet</h1><p className="mt-2 text-muted-foreground">Ask a Publisher to give your account a role.</p><Button className="mt-4" variant="outline" onClick={signOut}>Sign out</Button></div>
+  );
+  const roleLabel = { drafter: "Department Drafter", reviewer: "PIO Reviewer", publisher: "Publisher" }[user.role];
   return (
     <div className="bg-surface">
       <div className="border-b bg-card">
         <div className="mx-auto max-w-7xl px-4 py-3">
           <div className="flex flex-wrap items-center gap-3">
             <p className="mr-auto font-heading text-lg font-bold">Staff console</p>
-            <label htmlFor="role" className="text-sm text-muted-foreground">Acting as (demo role)</label>
-            <select id="role" value={state.currentUserId} onChange={(e) => update((s) => ({ ...s, currentUserId: e.target.value }))} className="h-10 rounded-md border border-input bg-background px-2 text-sm">
-              {seed.staff.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
-            </select>
-            <Button variant="outline" onClick={sso}>Sign in with Microsoft</Button>
-            <Button variant="ghost" onClick={() => { reset(); toast.success("Demo data reset"); }}>Reset demo data</Button>
+            <p className="text-sm text-muted-foreground">{user.name} · <strong className="text-foreground">{roleLabel}</strong></p>
+            <Button variant="outline" onClick={signOut}>Sign out</Button>
           </div>
           <nav aria-label="Staff sections" className="mt-3 -mb-3 overflow-x-auto">
             <ul className="flex gap-1">{tabs.map((t) => (

@@ -1,10 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { CheckCircle2, MailCheck } from "lucide-react";
-import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { cityConfig, type DepartmentId } from "@/city.config";
 import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/head";
-import { newId, useCivic } from "@/lib/store";
+import { confirmSubscription, getSubscriptionStatus, subscribe, unsubscribe } from "@/lib/civic.functions";
+import { useCivic } from "@/lib/store";
 
 type Search = { token?: string; confirm?: string };
 export const Route = createFileRoute("/subscribe")({
@@ -19,60 +22,74 @@ export const Route = createFileRoute("/subscribe")({
 const SMS_CONSENT = `By checking this box, I agree to receive recurring automated text messages from the ${cityConfig.cityName} at the number provided about the topics I selected. Consent is not a condition of any purchase or service. Msg & data rates may apply. Reply STOP to cancel, HELP for help.`;
 const EMAIL_CONSENT = `I agree to receive emails from the ${cityConfig.cityName} about the topics I selected. Every email includes a one-click unsubscribe link.`;
 
+function TokenView({ token, confirm }: { token: string; confirm: boolean }) {
+  const confirmFn = useServerFn(confirmSubscription);
+  const statusFn = useServerFn(getSubscriptionStatus);
+  const unsubFn = useServerFn(unsubscribe);
+  const [state, setState] = useState<"loading" | "invalid" | "confirmed" | "active" | "unsubscribed">("loading");
+  const [channel, setChannel] = useState<string | null>(null);
+  useEffect(() => {
+    void (async () => {
+      if (confirm) {
+        const r = await confirmFn({ data: { token } });
+        if (r.ok) { setChannel(r.channel); setState("confirmed"); return; }
+      }
+      const s = await statusFn({ data: { token } });
+      if (!s.found) return setState("invalid");
+      setChannel(s.channel);
+      setState(s.status === "unsubscribed" ? "unsubscribed" : s.status === "active" && confirm ? "confirmed" : "active");
+    })();
+  }, [token, confirm, confirmFn, statusFn]);
+  return (
+    <div className="mx-auto max-w-xl px-4 py-16" aria-live="polite">
+      {state === "loading" && <p role="status">Checking your link…</p>}
+      {state === "invalid" && <h1 className="text-2xl font-bold">This link is no longer valid.</h1>}
+      {state === "confirmed" && <div role="status"><CheckCircle2 className="size-10 text-success" aria-hidden /><h1 className="mt-3 text-2xl font-bold">Subscription confirmed</h1>
+        <p className="mt-2 text-muted-foreground">You'll get {channel === "sms" ? "texts" : "emails"} about the topics you chose. Use the unsubscribe link in any message to stop.</p></div>}
+      {(state === "active" || state === "unsubscribed") && <div><h1 className="text-2xl font-bold">Unsubscribe</h1>
+        {state === "unsubscribed" ? <p role="status" className="mt-3">You are unsubscribed. You won't receive any more messages.</p> : (
+          <><p className="mt-2 text-muted-foreground">Stop all messages to this {channel === "sms" ? "phone number" : "email address"}?</p>
+            <Button className="mt-4 h-11" onClick={async () => { const r = await unsubFn({ data: { token } }); if (r.ok) setState("unsubscribed"); else toast.error("Something went wrong. Please try again."); }}>Unsubscribe from everything</Button></>
+        )}</div>}
+    </div>
+  );
+}
+
 function SubscribePage() {
-  const { state, update, t } = useCivic();
+  const { t } = useCivic();
   const search = Route.useSearch();
-  const navigate = Route.useNavigate();
+  const subscribeFn = useServerFn(subscribe);
   const [channel, setChannel] = useState<"email" | "sms">("email");
   const [contact, setContact] = useState("");
   const [topics, setTopics] = useState<DepartmentId[]>([]);
   const [zones, setZones] = useState<string[]>([]);
   const [consent, setConsent] = useState(false);
   const [error, setError] = useState("");
-  const [pendingToken, setPendingToken] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [sentTo, setSentTo] = useState<string | null>(null);
 
-  const tokenSub = search.token ? state.subscribers.find((s) => s.token === search.token) : undefined;
-  if (search.token) {
-    return (
-      <div className="mx-auto max-w-xl px-4 py-16">
-        {!tokenSub ? <h1 className="text-2xl font-bold">This link is no longer valid.</h1>
-          : search.confirm ? (
-            <div role="status"><CheckCircle2 className="size-10 text-success" aria-hidden /><h1 className="mt-3 text-2xl font-bold">Subscription confirmed</h1>
-              <p className="mt-2 text-muted-foreground">You'll get {tokenSub.channel === "sms" ? "texts" : "emails"} about the topics you chose. Use the unsubscribe link in any message to stop.</p></div>
-          ) : (
-            <div><h1 className="text-2xl font-bold">Unsubscribe</h1>
-              {tokenSub.status === "unsubscribed" ? <p role="status" className="mt-3">You are unsubscribed. You won't receive any more messages.</p> : (
-                <><p className="mt-2 text-muted-foreground">Stop all messages to this {tokenSub.channel === "sms" ? "phone number" : "email address"}?</p>
-                  <Button className="mt-4 h-11" onClick={() => update((s) => ({ ...s, subscribers: s.subscribers.map((x) => x.token === search.token ? { ...x, status: "unsubscribed" } : x) }))}>Unsubscribe from everything</Button></>
-              )}</div>
-          )}
-      </div>
-    );
-  }
+  if (search.token) return <TokenView token={search.token} confirm={!!search.confirm} />;
 
   const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const valid = channel === "email" ? /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact) : /^\+?[0-9 ()-]{10,16}$/.test(contact);
     if (!valid) return setError(channel === "email" ? "Enter a valid email address." : "Enter a valid 10-digit phone number.");
     if (topics.length === 0) return setError("Choose at least one topic.");
     if (!consent) return setError("Please check the consent box to continue.");
-    setError("");
-    const token = newId("tok");
-    update((s) => ({ ...s, subscribers: [...s.subscribers, { id: newId("s"), channel, contact, topics, zones, zone: zones[0] ?? "Citywide", status: "pending", token, createdAt: new Date().toISOString(), consent: { at: new Date().toISOString(), text: channel === "sms" ? SMS_CONSENT : EMAIL_CONSENT } }] }));
-    setPendingToken(token);
-  };
-  const confirm = () => {
-    update((s) => ({ ...s, subscribers: s.subscribers.map((x) => x.token === pendingToken ? { ...x, status: "active", consent: { ...x.consent, confirmedAt: new Date().toISOString() } } : x) }));
-    navigate({ to: "/subscribe", search: { token: pendingToken!, confirm: "1" } });
+    setError(""); setBusy(true);
+    const r = await subscribeFn({ data: { channel, contact, topics, zones, consentText: channel === "sms" ? SMS_CONSENT : EMAIL_CONSENT } }).catch(() => ({ ok: false as const, token: null }));
+    setBusy(false);
+    if (!r.ok) return setError("We couldn't save your subscription. Please try again.");
+    setSentTo(contact);
   };
 
-  if (pendingToken) return (
+  if (sentTo) return (
     <div className="mx-auto max-w-xl px-4 py-16" role="status">
       <MailCheck className="size-10 text-primary" aria-hidden />
-      <h1 className="mt-3 text-2xl font-bold">Check your {channel === "sms" ? "phone" : "inbox"}</h1>
-      <p className="mt-2 text-muted-foreground">We sent a confirmation {channel === "sms" ? "text (reply YES)" : "email with a link"}. Your subscription starts only after you confirm. This is called double opt-in.</p>
-      <div className="mt-6 rounded-lg border border-dashed bg-surface p-4 text-sm"><p className="font-medium">Demo mode: no message provider is connected yet.</p><Button variant="outline" className="mt-3" onClick={confirm}>Simulate clicking the confirmation link</Button></div>
+      <h1 className="mt-3 text-2xl font-bold">Almost done: confirm your subscription</h1>
+      <p className="mt-2 text-muted-foreground">Your request for {sentTo} is saved. Your subscription starts only after you confirm it from the {channel === "sms" ? "text" : "email"} we send (double opt-in).</p>
+      <p className="mt-4 rounded-lg border border-dashed bg-surface p-4 text-sm">Confirmation messages go out once the city connects its {channel === "sms" ? "text message" : "email"} provider.</p>
     </div>
   );
 
@@ -97,7 +114,7 @@ function SubscribePage() {
         </fieldset>
         <label className="flex items-start gap-3 rounded-md border bg-surface p-4 text-sm"><input type="checkbox" className="mt-0.5 size-4 shrink-0" checked={consent} onChange={(e) => setConsent(e.target.checked)} /><span>{channel === "sms" ? SMS_CONSENT : EMAIL_CONSENT}</span></label>
         {error && <p id="sub-error" role="alert" className="font-medium text-destructive">{error}</p>}
-        <Button type="submit" className="h-11 px-6">Subscribe</Button>
+        <Button type="submit" className="h-11 px-6" disabled={busy}>{busy ? "Saving…" : "Subscribe"}</Button>
         <p className="text-xs text-muted-foreground">We keep a record of your consent as required by law. Your contact details are never published in the public archive.</p>
       </form>
     </div>

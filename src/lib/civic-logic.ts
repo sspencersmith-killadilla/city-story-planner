@@ -79,8 +79,9 @@ export function condenseSms(title: string, summary: string, link: string, prefix
 /* ---------- Archive hash chain ---------- */
 export const GENESIS = "0".repeat(64);
 type Unhashed = Omit<ArchiveEntry, "hash" | "prevHash" | "seq">;
+/** Must match the database trigger public.archive_guard(): concat_ws('|', ...) then SHA-256. */
 export function entryPayload(e: Omit<ArchiveEntry, "hash">): string {
-  return JSON.stringify([e.seq, e.id, e.kind, e.title, e.body, e.department, e.authorId, e.at, e.metrics.recipients, e.prevHash]);
+  return [e.seq, e.id, e.kind, e.title, e.body, e.department, e.authorId, e.at, e.metrics.recipients, e.prevHash].join("|");
 }
 export function appendArchive(chain: ArchiveEntry[], entry: Unhashed): ArchiveEntry[] {
   const last = chain[chain.length - 1];

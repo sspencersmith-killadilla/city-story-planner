@@ -6,23 +6,23 @@ import { departmentName } from "@/city.config";
 import { PostCard, Prose } from "@/components/civic/PostCard";
 import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/head";
-import { newId, seed, useCivic } from "@/lib/store";
+import { getPublicMeta } from "@/lib/civic.functions";
+import { useCivic } from "@/lib/store";
 import { EventCard } from "@/components/civic/EventCard";
 
 export const Route = createFileRoute("/campaigns/$slug")({
-  head: ({ params }) => {
-    const c = seed.seedCampaigns.find((x) => x.slug === params.slug);
-    return pageHead(c?.title ?? "Campaign", c?.tagline ?? "City campaign");
-  },
+  loader: ({ params }) => getPublicMeta({ data: { collection: "campaigns", slug: params.slug } }),
+  head: ({ loaderData }) => pageHead(loaderData?.title ?? "Campaign", loaderData?.description ?? "City campaign", !loaderData),
   component: CampaignPage,
 });
 
 function CampaignPage() {
   const { slug } = Route.useParams();
-  const { state, update } = useCivic();
+  const { state, ready, submitFeedback } = useCivic();
   const c = state.campaigns.find((x) => x.slug === slug);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [sent, setSent] = useState(false);
+  if (!ready) return <p className="mx-auto max-w-3xl px-4 py-16 text-muted-foreground" role="status">Loading…</p>;
   if (!c) return <div className="mx-auto max-w-3xl px-4 py-16"><h1 className="text-2xl font-bold">Campaign not found</h1><Link to="/" className="underline">Back to the newsroom</Link></div>;
   const posts = state.posts.filter((p) => p.campaignSlug === slug && p.status === "published");
   const events = state.events.filter((e) => e.campaignSlug === slug);
@@ -51,10 +51,11 @@ function CampaignPage() {
         <aside aria-labelledby="survey" className="h-fit rounded-lg border bg-card p-5">
           <h2 id="survey" className="text-lg font-bold">Quick survey</h2>
           {sent ? <p role="status" className="mt-3 text-success">Thank you! Your feedback was received.</p> : (
-            <form className="mt-3 space-y-4" onSubmit={(e) => {
+            <form className="mt-3 space-y-4" onSubmit={async (e) => {
               e.preventDefault();
-              update((s) => ({ ...s, feedback: [...s.feedback, { id: newId("f"), campaignSlug: slug, answers, at: new Date().toISOString() }] }));
-              setSent(true);
+              if (Object.keys(answers).length === 0) { toast.error("Answer at least one question."); return; }
+              if (await submitFeedback(slug, answers)) setSent(true);
+              else toast.error("Couldn't send your feedback. Please try again.");
             }}>
               {c.survey.map((q) => (
                 <fieldset key={q.id}>

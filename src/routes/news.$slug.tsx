@@ -3,19 +3,19 @@ import { ArrowLeft, Download, Languages } from "lucide-react";
 import { departmentName } from "@/city.config";
 import { fmtDate, localized, Prose } from "@/components/civic/PostCard";
 import { pageHead } from "@/lib/head";
-import { seed, useCivic } from "@/lib/store";
+import { getPublicMeta } from "@/lib/civic.functions";
+import { useCivic } from "@/lib/store";
 
 export const Route = createFileRoute("/news/$slug")({
-  head: ({ params }) => {
-    const p = seed.seedPosts.find((x) => x.slug === params.slug);
-    return pageHead(p?.title ?? "News", p?.summary ?? "City news article");
-  },
+  loader: ({ params }) => getPublicMeta({ data: { collection: "posts", slug: params.slug } }),
+  head: ({ loaderData }) => pageHead(loaderData?.title ?? "News", loaderData?.description ?? "City news article", !loaderData),
   component: Article,
 });
 
 function Article() {
   const { slug } = Route.useParams();
-  const { state, t } = useCivic();
+  const { state, t, ready } = useCivic();
+  if (!ready) return <p className="mx-auto max-w-3xl px-4 py-16 text-muted-foreground" role="status">Loading…</p>;
   const post = state.posts.find((p) => p.slug === slug && p.status === "published");
   if (!post) return <div className="mx-auto max-w-3xl px-4 py-16"><h1 className="text-2xl font-bold">Article not found</h1><Link to="/" className="mt-4 inline-block underline">Back to the newsroom</Link></div>;
   const l = localized(post, state.lang);

@@ -19,7 +19,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const { state, t } = useCivic();
+  const { state, t, ready } = useCivic();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const set = (k: keyof Search, v: string) => navigate({ to: ".", search: (prev) => { const n = { ...prev }; if (v) n[k] = v; else delete n[k]; return n; }, replace: true });
@@ -88,7 +88,7 @@ function Index() {
           <div className="flex items-end"><Link to="/" search={{}} className="inline-flex h-11 items-center px-2 text-sm underline">{t("filter.clear")}</Link></div>
         </form>
         <p className="sr-only" aria-live="polite">{posts.length} results</p>
-        {posts.length === 0 ? <p className="mt-8 text-muted-foreground">{t("news.empty")}</p> : (
+        {!ready ? <p className="mt-8 text-muted-foreground" role="status">Loading news…</p> : posts.length === 0 ? <p className="mt-8 text-muted-foreground">{t("news.empty")}</p> : (
           <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{posts.map((p, i) => <PostCard key={p.id} post={p} priority={i < 3} />)}</div>
         )}
       </section>
