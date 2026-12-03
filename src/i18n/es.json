@@ -1,0 +1,11 @@
+{
+  "nav.news": "Noticias", "nav.calendar": "Calendario", "nav.subscribe": "Recibir alertas", "nav.archive": "Archivo público", "nav.staff": "Acceso del personal",
+  "home.title": "Noticias y novedades de", "home.lead": "Avisos oficiales, eventos y campañas. Filtre por departamento, público o fecha.",
+  "filter.department": "Departamento", "filter.audience": "Público", "filter.from": "Desde", "filter.all": "Todos", "filter.clear": "Borrar filtros",
+  "aud.residents": "Residentes", "aud.businesses": "Negocios", "aud.visitors": "Visitantes",
+  "news.empty": "No hay noticias con estos filtros.", "news.read": "Leer más", "news.attachments": "Descargas", "news.translated": "Traducción revisada por personal municipal",
+  "alert.info": "Información", "alert.advisory": "Aviso", "alert.emergency": "Emergencia", "alert.expires": "Hasta", "alert.dismiss": "Ocultar alerta",
+  "cal.title": "Calendario comunitario", "cal.add": "Agregar al calendario (.ics)", "cal.rsvp": "Confirmar asistencia",
+  "sub.title": "Centro de suscripciones", "sub.lead": "Reciba solo las alertas que quiera, por correo o texto. Sin cuenta.",
+  "footer.skip": "Saltar al contenido principal", "footer.lang": "Idioma", "lang.label": "Idioma"
+}

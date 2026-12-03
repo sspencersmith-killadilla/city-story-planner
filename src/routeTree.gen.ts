@@ -10,33 +10,261 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as ArchiveRouteImport } from './routes/archive'
+import { Route as CalendarRouteImport } from './routes/calendar'
+import { Route as FeedDotjsonRouteImport } from './routes/feed[.]json'
+import { Route as RssDotxmlRouteImport } from './routes/rss[.]xml'
+import { Route as SecurityRouteImport } from './routes/security'
+import { Route as SubscribeRouteImport } from './routes/subscribe'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminAssetsRouteImport } from './routes/admin.assets'
+import { Route as AdminComposerRouteImport } from './routes/admin.composer'
+import { Route as AdminCrisisRouteImport } from './routes/admin.crisis'
+import { Route as AdminMediaRouteImport } from './routes/admin.media'
+import { Route as AdminRecordsRouteImport } from './routes/admin.records'
+import { Route as CampaignsSlugRouteImport } from './routes/campaigns.$slug'
+import { Route as NewsSlugRouteImport } from './routes/news.$slug'
+import { Route as AdminPlansIndexRouteImport } from './routes/admin.plans.index'
+import { Route as AdminPlansIdRouteImport } from './routes/admin.plans.$id'
+import { Route as SharePlanTokenRouteImport } from './routes/share.plan.$token'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArchiveRoute = ArchiveRouteImport.update({
+  id: '/archive',
+  path: '/archive',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CalendarRoute = CalendarRouteImport.update({
+  id: '/calendar',
+  path: '/calendar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FeedDotjsonRoute = FeedDotjsonRouteImport.update({
+  id: '/feed.json',
+  path: '/feed.json',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RssDotxmlRoute = RssDotxmlRouteImport.update({
+  id: '/rss.xml',
+  path: '/rss.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SecurityRoute = SecurityRouteImport.update({
+  id: '/security',
+  path: '/security',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SubscribeRoute = SubscribeRouteImport.update({
+  id: '/subscribe',
+  path: '/subscribe',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAssetsRoute = AdminAssetsRouteImport.update({
+  id: '/assets',
+  path: '/assets',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminComposerRoute = AdminComposerRouteImport.update({
+  id: '/composer',
+  path: '/composer',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCrisisRoute = AdminCrisisRouteImport.update({
+  id: '/crisis',
+  path: '/crisis',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminMediaRoute = AdminMediaRouteImport.update({
+  id: '/media',
+  path: '/media',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminRecordsRoute = AdminRecordsRouteImport.update({
+  id: '/records',
+  path: '/records',
+  getParentRoute: () => AdminRoute,
+} as any)
+const CampaignsSlugRoute = CampaignsSlugRouteImport.update({
+  id: '/campaigns/$slug',
+  path: '/campaigns/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NewsSlugRoute = NewsSlugRouteImport.update({
+  id: '/news/$slug',
+  path: '/news/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminPlansIndexRoute = AdminPlansIndexRouteImport.update({
+  id: '/plans/',
+  path: '/plans/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPlansIdRoute = AdminPlansIdRouteImport.update({
+  id: '/plans/$id',
+  path: '/plans/$id',
+  getParentRoute: () => AdminRoute,
+} as any)
+const SharePlanTokenRoute = SharePlanTokenRouteImport.update({
+  id: '/share/plan/$token',
+  path: '/share/plan/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
+  '/archive': typeof ArchiveRoute
+  '/calendar': typeof CalendarRoute
+  '/feed.json': typeof FeedDotjsonRoute
+  '/rss.xml': typeof RssDotxmlRoute
+  '/security': typeof SecurityRoute
+  '/subscribe': typeof SubscribeRoute
+  '/admin/assets': typeof AdminAssetsRoute
+  '/admin/composer': typeof AdminComposerRoute
+  '/admin/crisis': typeof AdminCrisisRoute
+  '/admin/media': typeof AdminMediaRoute
+  '/admin/records': typeof AdminRecordsRoute
+  '/campaigns/$slug': typeof CampaignsSlugRoute
+  '/news/$slug': typeof NewsSlugRoute
+  '/admin/': typeof AdminIndexRoute
+  '/admin/plans/$id': typeof AdminPlansIdRoute
+  '/share/plan/$token': typeof SharePlanTokenRoute
+  '/admin/plans/': typeof AdminPlansIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/archive': typeof ArchiveRoute
+  '/calendar': typeof CalendarRoute
+  '/feed.json': typeof FeedDotjsonRoute
+  '/rss.xml': typeof RssDotxmlRoute
+  '/security': typeof SecurityRoute
+  '/subscribe': typeof SubscribeRoute
+  '/admin/assets': typeof AdminAssetsRoute
+  '/admin/composer': typeof AdminComposerRoute
+  '/admin/crisis': typeof AdminCrisisRoute
+  '/admin/media': typeof AdminMediaRoute
+  '/admin/records': typeof AdminRecordsRoute
+  '/campaigns/$slug': typeof CampaignsSlugRoute
+  '/news/$slug': typeof NewsSlugRoute
+  '/admin': typeof AdminIndexRoute
+  '/admin/plans/$id': typeof AdminPlansIdRoute
+  '/share/plan/$token': typeof SharePlanTokenRoute
+  '/admin/plans': typeof AdminPlansIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
+  '/archive': typeof ArchiveRoute
+  '/calendar': typeof CalendarRoute
+  '/feed.json': typeof FeedDotjsonRoute
+  '/rss.xml': typeof RssDotxmlRoute
+  '/security': typeof SecurityRoute
+  '/subscribe': typeof SubscribeRoute
+  '/admin/assets': typeof AdminAssetsRoute
+  '/admin/composer': typeof AdminComposerRoute
+  '/admin/crisis': typeof AdminCrisisRoute
+  '/admin/media': typeof AdminMediaRoute
+  '/admin/records': typeof AdminRecordsRoute
+  '/campaigns/$slug': typeof CampaignsSlugRoute
+  '/news/$slug': typeof NewsSlugRoute
+  '/admin/': typeof AdminIndexRoute
+  '/admin/plans/$id': typeof AdminPlansIdRoute
+  '/share/plan/$token': typeof SharePlanTokenRoute
+  '/admin/plans/': typeof AdminPlansIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/admin'
+    | '/archive'
+    | '/calendar'
+    | '/feed.json'
+    | '/rss.xml'
+    | '/security'
+    | '/subscribe'
+    | '/admin/assets'
+    | '/admin/composer'
+    | '/admin/crisis'
+    | '/admin/media'
+    | '/admin/records'
+    | '/campaigns/$slug'
+    | '/news/$slug'
+    | '/admin/'
+    | '/admin/plans/$id'
+    | '/share/plan/$token'
+    | '/admin/plans/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/archive'
+    | '/calendar'
+    | '/feed.json'
+    | '/rss.xml'
+    | '/security'
+    | '/subscribe'
+    | '/admin/assets'
+    | '/admin/composer'
+    | '/admin/crisis'
+    | '/admin/media'
+    | '/admin/records'
+    | '/campaigns/$slug'
+    | '/news/$slug'
+    | '/admin'
+    | '/admin/plans/$id'
+    | '/share/plan/$token'
+    | '/admin/plans'
+  id:
+    | '__root__'
+    | '/'
+    | '/admin'
+    | '/archive'
+    | '/calendar'
+    | '/feed.json'
+    | '/rss.xml'
+    | '/security'
+    | '/subscribe'
+    | '/admin/assets'
+    | '/admin/composer'
+    | '/admin/crisis'
+    | '/admin/media'
+    | '/admin/records'
+    | '/campaigns/$slug'
+    | '/news/$slug'
+    | '/admin/'
+    | '/admin/plans/$id'
+    | '/share/plan/$token'
+    | '/admin/plans/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRouteWithChildren
+  ArchiveRoute: typeof ArchiveRoute
+  CalendarRoute: typeof CalendarRoute
+  FeedDotjsonRoute: typeof FeedDotjsonRoute
+  RssDotxmlRoute: typeof RssDotxmlRoute
+  SecurityRoute: typeof SecurityRoute
+  SubscribeRoute: typeof SubscribeRoute
+  CampaignsSlugRoute: typeof CampaignsSlugRoute
+  NewsSlugRoute: typeof NewsSlugRoute
+  SharePlanTokenRoute: typeof SharePlanTokenRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +276,171 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/archive': {
+      id: '/archive'
+      path: '/archive'
+      fullPath: '/archive'
+      preLoaderRoute: typeof ArchiveRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/calendar': {
+      id: '/calendar'
+      path: '/calendar'
+      fullPath: '/calendar'
+      preLoaderRoute: typeof CalendarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/feed.json': {
+      id: '/feed.json'
+      path: '/feed.json'
+      fullPath: '/feed.json'
+      preLoaderRoute: typeof FeedDotjsonRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rss.xml': {
+      id: '/rss.xml'
+      path: '/rss.xml'
+      fullPath: '/rss.xml'
+      preLoaderRoute: typeof RssDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/security': {
+      id: '/security'
+      path: '/security'
+      fullPath: '/security'
+      preLoaderRoute: typeof SecurityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/subscribe': {
+      id: '/subscribe'
+      path: '/subscribe'
+      fullPath: '/subscribe'
+      preLoaderRoute: typeof SubscribeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/assets': {
+      id: '/admin/assets'
+      path: '/assets'
+      fullPath: '/admin/assets'
+      preLoaderRoute: typeof AdminAssetsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/composer': {
+      id: '/admin/composer'
+      path: '/composer'
+      fullPath: '/admin/composer'
+      preLoaderRoute: typeof AdminComposerRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/crisis': {
+      id: '/admin/crisis'
+      path: '/crisis'
+      fullPath: '/admin/crisis'
+      preLoaderRoute: typeof AdminCrisisRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/media': {
+      id: '/admin/media'
+      path: '/media'
+      fullPath: '/admin/media'
+      preLoaderRoute: typeof AdminMediaRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/records': {
+      id: '/admin/records'
+      path: '/records'
+      fullPath: '/admin/records'
+      preLoaderRoute: typeof AdminRecordsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/campaigns/$slug': {
+      id: '/campaigns/$slug'
+      path: '/campaigns/$slug'
+      fullPath: '/campaigns/$slug'
+      preLoaderRoute: typeof CampaignsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/news/$slug': {
+      id: '/news/$slug'
+      path: '/news/$slug'
+      fullPath: '/news/$slug'
+      preLoaderRoute: typeof NewsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/plans/': {
+      id: '/admin/plans/'
+      path: '/plans'
+      fullPath: '/admin/plans/'
+      preLoaderRoute: typeof AdminPlansIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/plans/$id': {
+      id: '/admin/plans/$id'
+      path: '/plans/$id'
+      fullPath: '/admin/plans/$id'
+      preLoaderRoute: typeof AdminPlansIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/share/plan/$token': {
+      id: '/share/plan/$token'
+      path: '/share/plan/$token'
+      fullPath: '/share/plan/$token'
+      preLoaderRoute: typeof SharePlanTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
+interface AdminRouteChildren {
+  AdminAssetsRoute: typeof AdminAssetsRoute
+  AdminComposerRoute: typeof AdminComposerRoute
+  AdminCrisisRoute: typeof AdminCrisisRoute
+  AdminMediaRoute: typeof AdminMediaRoute
+  AdminRecordsRoute: typeof AdminRecordsRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+  AdminPlansIdRoute: typeof AdminPlansIdRoute
+  AdminPlansIndexRoute: typeof AdminPlansIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminAssetsRoute: AdminAssetsRoute,
+  AdminComposerRoute: AdminComposerRoute,
+  AdminCrisisRoute: AdminCrisisRoute,
+  AdminMediaRoute: AdminMediaRoute,
+  AdminRecordsRoute: AdminRecordsRoute,
+  AdminIndexRoute: AdminIndexRoute,
+  AdminPlansIdRoute: AdminPlansIdRoute,
+  AdminPlansIndexRoute: AdminPlansIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRouteWithChildren,
+  ArchiveRoute: ArchiveRoute,
+  CalendarRoute: CalendarRoute,
+  FeedDotjsonRoute: FeedDotjsonRoute,
+  RssDotxmlRoute: RssDotxmlRoute,
+  SecurityRoute: SecurityRoute,
+  SubscribeRoute: SubscribeRoute,
+  CampaignsSlugRoute: CampaignsSlugRoute,
+  NewsSlugRoute: NewsSlugRoute,
+  SharePlanTokenRoute: SharePlanTokenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

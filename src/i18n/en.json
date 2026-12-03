@@ -1,0 +1,11 @@
+{
+  "nav.news": "Newsroom", "nav.calendar": "Calendar", "nav.subscribe": "Get alerts", "nav.archive": "Records archive", "nav.staff": "Staff login",
+  "home.title": "News and updates from", "home.lead": "Official notices, events, and campaigns. Filter by department, audience, or date.",
+  "filter.department": "Department", "filter.audience": "Audience", "filter.from": "From date", "filter.all": "All", "filter.clear": "Clear filters",
+  "aud.residents": "Residents", "aud.businesses": "Businesses", "aud.visitors": "Visitors",
+  "news.empty": "No news matches these filters.", "news.read": "Read more", "news.attachments": "Downloads", "news.translated": "Translation reviewed by city staff",
+  "alert.info": "Info", "alert.advisory": "Advisory", "alert.emergency": "Emergency", "alert.expires": "Until", "alert.dismiss": "Hide alert",
+  "cal.title": "Community calendar", "cal.add": "Add to calendar (.ics)", "cal.rsvp": "RSVP / Register",
+  "sub.title": "Subscription center", "sub.lead": "Get only the alerts you want, by email or text. No account needed.",
+  "footer.skip": "Skip to main content", "footer.lang": "Language", "lang.label": "Language"
+}

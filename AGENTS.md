@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## CivicPulse rules
+- All municipality identity (name, colors, departments, neighborhoods, languages) comes from `src/city.config.ts`; never hard-code city specifics in components. Why: one-file white-labeling.
+- Demo data lives in `src/lib/seed.ts` and is held in a browser store (`src/lib/store.tsx`, localStorage); `supabase/schema.sql` is the production schema for self-hosters. Why: standalone open-source app, runnable with zero backend.
+- Archive entries are only ever appended via `appendArchive` (SHA-256 hash chain); never mutate title/body/hash of existing entries. Why: tamper evidence for public records.
+- Publishing is blocked when `lintContent` reports errors. Why: WCAG/plain-language gate.
+- Subscriber PII never appears in public routes, feeds or the archive. Why: privacy/TCPA.
+- Delivery providers are adapters in `src/lib/delivery/` (server-only `.server.ts`). Why: cities bring their own accounts.
