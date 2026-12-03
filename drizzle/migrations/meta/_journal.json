@@ -15,6 +15,20 @@
       "when": 1796305806583,
       "tag": "0001_archive_server_hashing",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796307018858,
+      "tag": "0002_delivery_providers",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796307135515,
+      "tag": "0003_multi_city",
+      "breakpoints": true
     }
   ]
 }

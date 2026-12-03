@@ -1,5 +1,7 @@
 # CommonWire
 
+> Docs: [User manual](docs/USER_MANUAL.md) · [Self-hosting guide](docs/SELF_HOSTING.md) · Live: https://commonwire.civicplexus.org (try `/demo`, register at `/register`).
+
 **Free, open-source (MIT) municipal communications, public information and community marketing platform.**
 Build and share marketing plans, write a notice once and publish it to the web, email, SMS and social,
 run crisis communications, and keep a tamper-evident public records archive — all WCAG 2.1 AA.

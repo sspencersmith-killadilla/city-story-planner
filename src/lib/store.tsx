@@ -66,7 +66,7 @@ function toArchive(r: { seq: number; entry_id: string; kind: string; title: stri
   return { seq: r.seq, id: r.entry_id, kind: r.kind as ArchiveEntry["kind"], title: r.title, body: r.body, department: r.department as ArchiveEntry["department"], authorId: r.author_id, at: r.at_text ?? r.at, metrics: { recipients: m.recipients ?? 0, opens: m.opens ?? 0, clicks: m.clicks ?? 0 }, retentionYears: r.retention_years, legalHold: r.legal_hold, prevHash: r.prev_hash ?? "", hash: r.hash ?? "" };
 }
 
-export function CivicStoreProvider({ children }: { children: ReactNode }) {
+export function CivicStoreProvider({ children, cityId }: { children: ReactNode; cityId: string }) {
   const [state, setState] = useState<CivicState>(empty);
   const ref = useRef<CivicState>(empty);
   const [ready, setReady] = useState(false);
@@ -80,15 +80,15 @@ export function CivicStoreProvider({ children }: { children: ReactNode }) {
     const u = userData.user;
     let role: Role | null = null;
     if (u) {
-      const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", u.id);
+      const { data: roles } = await supabase.from("city_staff").select("role").eq("user_id", u.id).eq("city_id", cityId);
       role = (roles ?? []).map((r) => r.role as Role).sort((a, b) => rank[b] - rank[a])[0] ?? null;
     }
     setAuth(u ? { id: u.id, email: u.email ?? null, role } : null);
     const [docs, arch, subs, fb] = await Promise.all([
-      supabase.from("civic_docs").select("collection,id,data"),
-      supabase.from("archive").select("*").order("seq", { ascending: true }).limit(5000),
-      role ? supabase.from("subscribers").select("*") : Promise.resolve({ data: [] as never[] }),
-      role ? supabase.from("feedback").select("*") : Promise.resolve({ data: [] as never[] }),
+      supabase.from("civic_docs").select("collection,id,data").eq("city_id", cityId),
+      supabase.from("archive").select("*").eq("city_id", cityId).order("seq", { ascending: true }).limit(5000),
+      role ? supabase.from("subscribers").select("*").eq("city_id", cityId) : Promise.resolve({ data: [] as never[] }),
+      role ? supabase.from("feedback").select("*").eq("city_id", cityId) : Promise.resolve({ data: [] as never[] }),
     ]);
     if (docs.error) toast.error("Couldn't load city data. Please refresh.");
     const next: CivicState = { ...emptyState(), lang: ref.current.lang };
@@ -106,7 +106,7 @@ export function CivicStoreProvider({ children }: { children: ReactNode }) {
     next.feedback = (fb.data ?? []).map((f: { id: string; campaign_slug: string; answers: Json; created_at: string }) => ({ id: f.id, campaignSlug: f.campaign_slug, answers: f.answers as Record<string, string>, at: f.created_at }));
     commit(next);
     setReady(true);
-  }, []);
+  }, [cityId]);
 
   useEffect(() => {
     const lang = localStorage.getItem("commonwire-lang");
@@ -124,7 +124,7 @@ export function CivicStoreProvider({ children }: { children: ReactNode }) {
   }, [state.lang]);
 
   const persist = useCallback(async (prev: CivicState, next: CivicState) => {
-    const upserts: { collection: string; id: string; data: NonNullable<Json> }[] = [];
+    const upserts: { collection: string; id: string; data: NonNullable<Json>; city_id: string }[] = [];
     const deletes: { collection: string; id: string }[] = [];
     for (const c of DOC_COLLECTIONS) {
       if (prev[c] === next[c]) continue;
@@ -133,10 +133,11 @@ export function CivicStoreProvider({ children }: { children: ReactNode }) {
       for (const d of next[c] as { id: string }[]) {
         afterIds.add(d.id);
         const json = JSON.stringify(d);
-        if (before.get(d.id) !== json) upserts.push({ collection: c, id: d.id, data: JSON.parse(json) as NonNullable<Json> });
+        if (before.get(d.id) !== json) upserts.push({ collection: c, id: d.id, data: JSON.parse(json) as NonNullable<Json>, city_id: cityId });
       }
       for (const id of before.keys()) if (!afterIds.has(id)) deletes.push({ collection: c, id });
     }
+    void cityId;
     const archiveUpdates = prev.archive === next.archive ? [] : next.archive.filter((e) => {
       const o = prev.archive.find((x) => x.seq === e.seq);
       return o && (o.legalHold !== e.legalHold || o.retentionYears !== e.retentionYears);
@@ -150,7 +151,7 @@ export function CivicStoreProvider({ children }: { children: ReactNode }) {
       toast.error(/only publishers|only PIO/i.test(msg) ? "Your role doesn't allow that step." : "Couldn't save that change. It has been undone.");
       await reload();
     }
-  }, [reload]);
+  }, [reload, cityId]);
 
   const value = useMemo<Ctx>(() => {
     const role = auth?.role ?? null;
@@ -167,7 +168,7 @@ export function CivicStoreProvider({ children }: { children: ReactNode }) {
       archive: (e) => {
         const run = archiveQueue.current.then(async () => {
           const { data, error } = await supabase.from("archive").insert({
-            entry_id: e.id, kind: e.kind, title: e.title, body: e.body, department: e.department, author_id: e.authorId,
+            city_id: cityId, entry_id: e.id, kind: e.kind, title: e.title, body: e.body, department: e.department, author_id: e.authorId,
             at_text: e.at, metrics: e.metrics as unknown as Json, retention_years: e.retentionYears ?? 5,
           } as never).select("*").single();
           if (error || !data) { toast.error("Couldn't write to the public archive."); return; }
@@ -177,12 +178,12 @@ export function CivicStoreProvider({ children }: { children: ReactNode }) {
         return run;
       },
       submitFeedback: async (campaignSlug, answers) => {
-        const { error } = await supabase.from("feedback").insert({ campaign_slug: campaignSlug, answers });
+        const { error } = await supabase.from("feedback").insert({ campaign_slug: campaignSlug, answers, city_id: cityId });
         return !error;
       },
       t: (key) => dicts[state.lang][key] ?? en[key],
     };
-  }, [state, ready, auth, persist, reload]);
+  }, [state, ready, auth, persist, reload, cityId]);
   return <StoreCtx.Provider value={value}>{children}</StoreCtx.Provider>;
 }
 

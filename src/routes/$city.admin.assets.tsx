@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { newId, useCivic } from "@/lib/store";
 import type { BrandAsset } from "@/lib/types";
 
-export const Route = createFileRoute("/admin/assets")({ component: Assets });
+export const Route = createFileRoute("/$city/admin/assets")({ component: Assets });
 
 function Assets() {
   const { state, update, log } = useCivic();

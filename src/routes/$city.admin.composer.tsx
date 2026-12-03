@@ -2,7 +2,10 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { AlertCircle, CheckCircle2, Copy, Download, History, ImageDown, Plus, TriangleAlert, Zap } from "lucide-react";
 import { useMemo } from "react";
 import { toast } from "sonner";
-import { cityConfig, departmentName, type DepartmentId } from "@/city.config";
+import { deptName, type DepartmentId } from "@/city.config";
+import { useCity } from "@/lib/city-context";
+import { useServerFn } from "@tanstack/react-start";
+import { deliverPublishedPost } from "@/lib/city.functions";
 import { downloadOgCard, type SocialNet } from "@/components/civic/og-card";
 import { localized, Prose } from "@/components/civic/PostCard";
 import { Badge } from "@/components/ui/badge";
@@ -16,7 +19,7 @@ import { newId, useCivic } from "@/lib/store";
 import type { Audience, Post, PostStatus } from "@/lib/types";
 
 type Search = { id?: string };
-export const Route = createFileRoute("/admin/composer")({
+export const Route = createFileRoute("/$city/admin/composer")({
   validateSearch: (s: Record<string, unknown>): Search => (typeof s["id"] === "string" ? { id: s["id"] } : {}),
   component: Composer,
 });
@@ -28,6 +31,7 @@ function blankPost(authorId: string, department: DepartmentId): Post {
 }
 
 function Composer() {
+  const city = useCity();
   const { id } = Route.useSearch();
   const navigate = Route.useNavigate();
   const { state, update, user } = useCivic();
@@ -40,7 +44,7 @@ function Composer() {
         <div className="flex flex-wrap items-center gap-3"><div className="mr-auto"><h1 className="text-2xl font-extrabold">Campaign composer</h1><p className="text-muted-foreground">Write once. Publish to the web, email, text and social.</p></div><Button onClick={newPost}><Plus aria-hidden />New notice</Button></div>
         <ul className="divide-y rounded-lg border bg-card">{[...state.posts].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).map((p) => (
           <li key={p.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-4">
-            <div className="min-w-0"><Link to="/admin/composer" search={{ id: p.id }} className="font-semibold hover:underline">{p.title}</Link><p className="text-sm text-muted-foreground">{departmentName(p.department)}{p.campaignSlug ? ` · campaign: ${p.campaignSlug}` : ""}</p></div>
+            <div className="min-w-0"><Link to="/$city/admin/composer" params={{ city: city.slug }} search={{ id: p.id }} className="font-semibold hover:underline">{p.title}</Link><p className="text-sm text-muted-foreground">{deptName(city, p.department)}{p.campaignSlug ? ` · campaign: ${p.campaignSlug}` : ""}</p></div>
             <Badge variant={p.status === "published" ? "default" : "secondary"}>{statusLabel[p.status]}</Badge>
           </li>))}</ul>
       </div>
@@ -50,14 +54,16 @@ function Composer() {
 }
 
 function Editor({ post }: { post: Post }) {
+  const city = useCity();
   const { state, update, user, log, archive } = useCivic();
   const issues = useMemo(() => lintContent(post), [post]);
   const ok = canPublish(issues);
-  const link = `${cityConfig.contact.website.replace("https://", "")}/n/${post.slug || "…"}`;
+  const link = `${city.contact.website.replace("https://", "")}/n/${post.slug || "…"}`;
+  const deliverFn = useServerFn(deliverPublishedPost);
   const set = (patch: Partial<Post>) => update((s) => ({ ...s, posts: s.posts.map((p) => (p.id === post.id ? { ...p, ...patch, updatedAt: new Date().toISOString() } : p)) }));
   const autoChannels = () => set({
     sms: condenseSms(post.title, post.summary, link), emailSubject: post.title,
-    social: { x: `${post.title}: ${post.summary}`.slice(0, 250) + ` ${link}`, facebook: `${post.title}\n\n${post.summary}\n\nMore: ${link}`, instagram: `${post.summary}\n\nLink in bio. #${cityConfig.shortName}`, nextdoor: `${post.title}\n\n${post.summary}\n\nDetails: ${link}` },
+    social: { x: `${post.title}: ${post.summary}`.slice(0, 250) + ` ${link}`, facebook: `${post.title}\n\n${post.summary}\n\nMore: ${link}`, instagram: `${post.summary}\n\nLink in bio. #${city.shortName}`, nextdoor: `${post.title}\n\n${post.summary}\n\nDetails: ${link}` },
   });
   const snapshot = (note: string) => ({ at: new Date().toISOString(), by: user.id, title: post.title, body: post.body, note });
   const transition = (status: PostStatus, note: string) => {
@@ -80,7 +86,23 @@ function Editor({ post }: { post: Post }) {
       archive({ ...base, id: `ar-${post.id}-social`, kind: "social", title: `Social kit: ${post.title}`, body: Object.entries(post.social).map(([k, v]) => `${k}: ${v}`).join("\n"), metrics: { recipients: 0, opens: 0, clicks: 0 }, retentionYears: 2 });
     }
     log(fastTrack ? "EMERGENCY FAST-TRACK published (approval chain bypassed)" : "published", post.title);
-    toast.success(`Published. ${recipients.length} matching subscribers queued (demo mode: no delivery provider connected).`);
+    if (!wasPublished) {
+      toast.success("Published. Sending to matching subscribers…");
+      void (async () => {
+        for (let attempt = 0; attempt < 4; attempt++) {
+          await new Promise((r) => setTimeout(r, 1500));
+          try {
+            const r = await deliverFn({ data: { cityId: city.id, postId: post.id } });
+            const parts = [`${r.email} emails`, `${r.sms} texts`];
+            if (r.failed) parts.push(`${r.failed} failed`);
+            if (r.skipped) parts.push(`${r.skipped} skipped (${!r.emailConfigured ? "no email provider" : ""}${!r.emailConfigured && !r.smsConfigured ? ", " : ""}${!r.smsConfigured ? "no text provider" : ""})`);
+            toast.success(`Delivered to ${r.matched} matching subscribers: ${parts.join(", ")}.`);
+            return;
+          } catch { /* post may not be saved yet; retry */ }
+        }
+        toast.error("Published, but sending to subscribers didn't start. Check Settings → Delivery log.");
+      })();
+    } else toast.success("Update published. Subscribers aren't re-notified for edits.");
   };
 
   const role = user.role;
@@ -94,7 +116,7 @@ function Editor({ post }: { post: Post }) {
     <div className="space-y-4">
       <h1 className="sr-only">Composer: {post.title}</h1>
       <div className="flex flex-wrap items-center gap-2">
-        <Link to="/admin/composer" search={{}} className="mr-auto text-sm underline">← All notices</Link>
+        <Link to="/$city/admin/composer" params={{ city: city.slug }} search={{}} className="mr-auto text-sm underline">← All notices</Link>
         <Badge variant="secondary">{statusLabel[post.status]}</Badge>
         {role === "drafter" && post.status === "draft" && <Button onClick={() => transition("in_review", "Submitted for review")}>Submit for PIO review</Button>}
         {role === "reviewer" && post.status === "in_review" && <><Button variant="outline" onClick={() => transition("draft", "Returned to drafter")}>Return with changes</Button><Button onClick={() => transition("approved", "Approved by PIO")}>Approve</Button></>}
@@ -115,7 +137,7 @@ function Editor({ post }: { post: Post }) {
             <div><Label htmlFor="c-alt">Image alt text</Label><Input id="c-alt" value={post.heroAlt} onChange={(e) => set({ heroAlt: e.target.value })} /></div>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
-            <div><Label htmlFor="c-dept">Department</Label><select id="c-dept" value={post.department} onChange={(e) => set({ department: e.target.value as DepartmentId })} className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm">{cityConfig.activeDepartments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select></div>
+            <div><Label htmlFor="c-dept">Department</Label><select id="c-dept" value={post.department} onChange={(e) => set({ department: e.target.value as DepartmentId })} className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm">{city.activeDepartments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select></div>
             <div><Label htmlFor="c-camp">Campaign</Label><select id="c-camp" value={post.campaignSlug ?? ""} onChange={(e) => { const { campaignSlug: _c, ...rest } = post; update((s) => ({ ...s, posts: s.posts.map((p) => (p.id === post.id ? (e.target.value ? { ...rest, campaignSlug: e.target.value } : rest) : p)) })); }} className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm"><option value="">None</option>{state.campaigns.map((c) => <option key={c.slug} value={c.slug}>{c.title}</option>)}</select></div>
           </div>
           <fieldset><legend className="text-sm font-medium">Audiences</legend><div className="mt-1 flex flex-wrap gap-3">{(["residents", "businesses", "visitors"] as Audience[]).map((a) => <label key={a} className="flex items-center gap-2 text-sm capitalize"><input type="checkbox" className="size-4" checked={post.audiences.includes(a)} onChange={() => set({ audiences: toggle(post.audiences, a) })} />{a}</label>)}</div></fieldset>
@@ -130,10 +152,10 @@ function Editor({ post }: { post: Post }) {
             <TabsList className="flex h-auto flex-wrap"><TabsTrigger value="web">Web & feed</TabsTrigger><TabsTrigger value="sms">SMS</TabsTrigger><TabsTrigger value="email">Email</TabsTrigger><TabsTrigger value="social">Social</TabsTrigger><TabsTrigger value="es">Translation</TabsTrigger><TabsTrigger value="hist">History</TabsTrigger></TabsList>
             <TabsContent value="web" className="mt-4">
               {post.heroImage && <img src={post.heroImage} alt={post.heroAlt} className="aspect-[3/2] w-full rounded-md object-cover" />}
-              <p className="mt-3 text-xs font-medium text-accent-foreground">{departmentName(post.department)}</p>
+              <p className="mt-3 text-xs font-medium text-accent-foreground">{deptName(city, post.department)}</p>
               <h3 className="text-2xl font-extrabold">{post.title}</h3><p className="mt-1 text-muted-foreground">{post.summary}</p>
               <div className="mt-4"><Prose text={post.body} /></div>
-              <p className="mt-4 text-xs text-muted-foreground">Also published to /rss.xml and /feed.json.</p>
+              <p className="mt-4 text-xs text-muted-foreground">Also published to this city's RSS and JSON feeds.</p>
             </TabsContent>
             <TabsContent value="sms" className="mt-4 space-y-2">
               <Label htmlFor="c-sms">Text message</Label>
@@ -144,12 +166,12 @@ function Editor({ post }: { post: Post }) {
             </TabsContent>
             <TabsContent value="email" className="mt-4 space-y-3">
               <div><Label htmlFor="c-subj">Subject line</Label><Input id="c-subj" value={post.emailSubject} onChange={(e) => set({ emailSubject: e.target.value })} /></div>
-              <fieldset><legend className="text-sm font-medium">Neighborhoods (none = citywide)</legend><div className="mt-1 flex flex-wrap gap-3">{cityConfig.neighborhoods.map((z) => <label key={z} className="flex items-center gap-2 text-sm"><input type="checkbox" className="size-4" checked={post.segments.neighborhoods.includes(z)} onChange={() => set({ segments: { ...post.segments, neighborhoods: toggle(post.segments.neighborhoods, z) } })} />{z}</label>)}</div></fieldset>
-              <fieldset><legend className="text-sm font-medium">Topics</legend><div className="mt-1 flex flex-wrap gap-3">{cityConfig.activeDepartments.map((d) => <label key={d.id} className="flex items-center gap-2 text-sm"><input type="checkbox" className="size-4" checked={post.segments.topics.includes(d.id)} onChange={() => set({ segments: { ...post.segments, topics: toggle(post.segments.topics, d.id) } })} />{d.name}</label>)}</div></fieldset>
+              <fieldset><legend className="text-sm font-medium">Neighborhoods (none = citywide)</legend><div className="mt-1 flex flex-wrap gap-3">{city.neighborhoods.map((z) => <label key={z} className="flex items-center gap-2 text-sm"><input type="checkbox" className="size-4" checked={post.segments.neighborhoods.includes(z)} onChange={() => set({ segments: { ...post.segments, neighborhoods: toggle(post.segments.neighborhoods, z) } })} />{z}</label>)}</div></fieldset>
+              <fieldset><legend className="text-sm font-medium">Topics</legend><div className="mt-1 flex flex-wrap gap-3">{city.activeDepartments.map((d) => <label key={d.id} className="flex items-center gap-2 text-sm"><input type="checkbox" className="size-4" checked={post.segments.topics.includes(d.id)} onChange={() => set({ segments: { ...post.segments, topics: toggle(post.segments.topics, d.id) } })} />{d.name}</label>)}</div></fieldset>
               <div className="overflow-hidden rounded-md border">
-                <div className="flex items-center gap-2 bg-primary p-3 text-primary-foreground"><img src={cityConfig.sealUrl} alt="" className="size-6" /><span className="font-semibold">{cityConfig.cityName}</span></div>
+                <div className="flex items-center gap-2 bg-primary p-3 text-primary-foreground"><img src={city.sealUrl} alt="" className="size-6" /><span className="font-semibold">{city.cityName}</span></div>
                 <div className="space-y-2 p-4"><p className="font-bold">{post.emailSubject || post.title}</p><p className="text-sm">{post.summary}</p><p><span className="inline-block rounded-md bg-primary px-3 py-1.5 text-sm text-primary-foreground">Read the full notice</span></p></div>
-                <p className="border-t bg-surface p-3 text-xs text-muted-foreground">{cityConfig.cityName} · {cityConfig.contact.address}. You subscribed to {post.segments.topics.map(departmentName).join(", ")} updates. <u>Unsubscribe in one click</u>.</p>
+                <p className="border-t bg-surface p-3 text-xs text-muted-foreground">{city.cityName} · {city.contact.address}. You subscribed to {post.segments.topics.map((d) => deptName(city, d)).join(", ")} updates. <u>Unsubscribe in one click</u>.</p>
               </div>
             </TabsContent>
             <TabsContent value="social" className="mt-4 space-y-4">
@@ -160,7 +182,7 @@ function Editor({ post }: { post: Post }) {
                   <Textarea id={`s-${n}`} rows={3} value={post.social[n]} onChange={(e) => set({ social: { ...post.social, [n]: e.target.value } })} />
                   <div className="mt-2 flex flex-wrap gap-2">
                     <Button size="sm" variant="outline" onClick={async () => { await navigator.clipboard.writeText(post.social[n]); toast.success("Copied"); }}><Copy aria-hidden />Copy text</Button>
-                    <Button size="sm" variant="outline" onClick={() => downloadOgCard(n, post.title, departmentName(post.department), post.heroImage)}><ImageDown aria-hidden />Download card</Button>
+                    <Button size="sm" variant="outline" onClick={() => downloadOgCard(n, post.title, deptName(city, post.department), post.heroImage, city)}><ImageDown aria-hidden />Download card</Button>
                   </div>
                 </div>))}
             </TabsContent>
@@ -187,7 +209,7 @@ function Editor({ post }: { post: Post }) {
               <span>{i.message}</span>
             </li>))}</ul>
           <p className={`mt-4 rounded-md p-2 text-sm font-medium ${ok ? "bg-success text-success-foreground" : "bg-destructive text-destructive-foreground"}`}>{ok ? "Ready to publish" : "Publishing blocked until errors are fixed"}</p>
-          {post.status === "published" && <Link to="/news/$slug" params={{ slug: post.slug }} className="mt-3 inline-flex items-center gap-1 text-sm underline"><Download className="size-4" aria-hidden />View live post</Link>}
+          {post.status === "published" && <Link to="/$city/news/$slug" params={{ city: city.slug, slug: post.slug }} className="mt-3 inline-flex items-center gap-1 text-sm underline"><Download className="size-4" aria-hidden />View live post</Link>}
         </aside>
       </div>
     </div>

@@ -30,9 +30,14 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## CommonWire rules
-- All municipality identity (name, colors, departments, neighborhoods, languages) comes from `src/city.config.ts`; never hard-code city specifics in components. Why: one-file white-labeling.
-- Data lives in Lovable Cloud: content docs in `civic_docs` (collection,id,jsonb), plus `archive`, `subscribers`, `feedback`, `user_roles`. `src/lib/store.tsx` loads via RLS and persists diffs; never keep app data in localStorage (only the language preference). Why: shared persistent data.
-- Archive hashes are computed by the DB trigger `archive_guard` (pipe-joined payload, SHA-256); `entryPayload` in civic-logic must match it. Why: tamper evidence the client can't forge.
+- Multi-city: each city is a row in `cities` (config jsonb) served under `/$city`; components read it via `useCity()` (`src/lib/city-context.tsx`), `src/city.config.ts` only holds the type and defaults. Never hard-code city specifics. Why: many cities share one deployment.
+- Every city-owned row carries `city_id`; RLS uses `is_city_staff`/`has_city_role` over `city_staff` (`user_roles` is deprecated). Why: per-city isolation.
+- Each city's email/SMS credentials live encrypted (AES-GCM, `PROVIDER_CREDENTIALS_KEY`) in `city_delivery_providers`, service-role only, never returned to clients. Why: cities bring their own accounts safely.
+- Demo accounts (`@demo.commonwire.org`, created by `startDemo`) are staff on Oakridge and blocked server-side from settings/registration. Why: public sandbox without abuse of providers.
+- Never call `auth.signInWithPassword` on `supabaseAdmin`; use a fresh `publicClient()`. Why: it replaces the service-role session and breaks RLS bypass.
+- User manual and self-hosting guide live in `docs/*.md` and render in-app via `?raw`. Why: one source for repo and site.
+- Data lives in Lovable Cloud: content docs in `civic_docs` (collection,id,jsonb), plus `archive`, `subscribers`, `feedback`, `delivery_log`. `src/lib/store.tsx` loads via RLS and persists diffs; never keep app data in localStorage (only the language preference). Why: shared persistent data.
+- Archive hashes are computed by the DB trigger `archive_guard` (pipe-joined payload, SHA-256, chained per city); `entryPayload` in civic-logic must match it. Why: tamper evidence the client can't forge.
 - Subscriber sign-up/confirm/unsubscribe and shared-plan reads go through server functions in `src/lib/civic.functions.ts` (service role); staff role checks are server-side. Why: PII never reachable by anon.
 - Product name is CommonWire; the city identity still comes from city.config.ts. Why: white-label platform vs. city brand.
 - Archive entries are only ever appended via `appendArchive` (SHA-256 hash chain); never mutate title/body/hash of existing entries. Why: tamper evidence for public records.

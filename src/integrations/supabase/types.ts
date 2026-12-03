@@ -20,6 +20,7 @@ export type Database = {
           at_text: string | null
           author_id: string
           body: string
+          city_id: string
           department: string
           entry_id: string
           hash: string | null
@@ -37,6 +38,7 @@ export type Database = {
           at_text?: string | null
           author_id: string
           body: string
+          city_id?: string
           department: string
           entry_id: string
           hash?: string | null
@@ -53,6 +55,7 @@ export type Database = {
           at_text?: string | null
           author_id?: string
           body?: string
+          city_id?: string
           department?: string
           entry_id?: string
           hash?: string | null
@@ -64,10 +67,122 @@ export type Database = {
           seq?: number
           title?: string
         }
+        Relationships: [
+          {
+            foreignKeyName: "archive_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cities: {
+        Row: {
+          config: NonNullable<Json>
+          created_at: string
+          created_by: string | null
+          id: string
+          name: string
+          slug: string
+        }
+        ComputedFields: never
+        Insert: {
+          config?: NonNullable<Json>
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name: string
+          slug: string
+        }
+        Update: {
+          config?: NonNullable<Json>
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name?: string
+          slug?: string
+        }
         Relationships: []
+      }
+      city_delivery_providers: {
+        Row: {
+          channel: string
+          city_id: string
+          from_value: string
+          hint: string
+          provider: string
+          secret_ciphertext: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          channel: string
+          city_id: string
+          from_value: string
+          hint?: string
+          provider: string
+          secret_ciphertext: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          channel?: string
+          city_id?: string
+          from_value?: string
+          hint?: string
+          provider?: string
+          secret_ciphertext?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "city_delivery_providers_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      city_staff: {
+        Row: {
+          city_id: string
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          city_id: string
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          city_id?: string
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "city_staff_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       civic_docs: {
         Row: {
+          city_id: string
           collection: string
           data: NonNullable<Json>
           id: string
@@ -76,6 +191,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          city_id?: string
           collection: string
           data: NonNullable<Json>
           id: string
@@ -83,11 +199,99 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          city_id?: string
           collection?: string
           data?: NonNullable<Json>
           id?: string
           is_public?: boolean
           updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "civic_docs_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      delivery_log: {
+        Row: {
+          channel: string
+          city_id: string
+          created_at: string
+          error: string | null
+          id: string
+          kind: string
+          post_id: string | null
+          recipient: string
+          status: string
+          subject: string
+        }
+        ComputedFields: never
+        Insert: {
+          channel: string
+          city_id?: string
+          created_at?: string
+          error?: string | null
+          id?: string
+          kind?: string
+          post_id?: string | null
+          recipient: string
+          status: string
+          subject?: string
+        }
+        Update: {
+          channel?: string
+          city_id?: string
+          created_at?: string
+          error?: string | null
+          id?: string
+          kind?: string
+          post_id?: string | null
+          recipient?: string
+          status?: string
+          subject?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "delivery_log_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      delivery_providers: {
+        Row: {
+          channel: string
+          from_value: string
+          hint: string
+          provider: string
+          secret_ciphertext: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          channel: string
+          from_value: string
+          hint?: string
+          provider: string
+          secret_ciphertext: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          channel?: string
+          from_value?: string
+          hint?: string
+          provider?: string
+          secret_ciphertext?: string
+          updated_at?: string
+          updated_by?: string | null
         }
         Relationships: []
       }
@@ -95,6 +299,7 @@ export type Database = {
         Row: {
           answers: NonNullable<Json>
           campaign_slug: string
+          city_id: string
           created_at: string
           id: string
         }
@@ -102,20 +307,31 @@ export type Database = {
         Insert: {
           answers?: NonNullable<Json>
           campaign_slug: string
+          city_id?: string
           created_at?: string
           id?: string
         }
         Update: {
           answers?: NonNullable<Json>
           campaign_slug?: string
+          city_id?: string
           created_at?: string
           id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "feedback_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       subscribers: {
         Row: {
           channel: string
+          city_id: string
           confirmed_at: string | null
           consent_at: string
           consent_text: string
@@ -130,6 +346,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           channel: string
+          city_id?: string
           confirmed_at?: string | null
           consent_at?: string
           consent_text: string
@@ -143,6 +360,7 @@ export type Database = {
         }
         Update: {
           channel?: string
+          city_id?: string
           confirmed_at?: string | null
           consent_at?: string
           consent_text?: string
@@ -154,7 +372,15 @@ export type Database = {
           topics?: string[]
           zones?: string[]
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "subscribers_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {
@@ -180,6 +406,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      has_city_role: {
+        Args: {
+          _city: string
+          _role: Database["public"]["Enums"]["app_role"]
+          _uid: string
+        }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -187,6 +421,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_city_staff: { Args: { _city: string; _uid: string }; Returns: boolean }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
     }
     Enums: {

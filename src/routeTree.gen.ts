@@ -10,53 +10,50 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AdminRouteImport } from './routes/admin'
-import { Route as ArchiveRouteImport } from './routes/archive'
-import { Route as CalendarRouteImport } from './routes/calendar'
-import { Route as FeedDotjsonRouteImport } from './routes/feed[.]json'
-import { Route as RssDotxmlRouteImport } from './routes/rss[.]xml'
+import { Route as CityRouteImport } from './routes/$city'
+import { Route as DemoRouteImport } from './routes/demo'
+import { Route as RegisterRouteImport } from './routes/register'
 import { Route as SecurityRouteImport } from './routes/security'
-import { Route as SubscribeRouteImport } from './routes/subscribe'
-import { Route as AdminIndexRouteImport } from './routes/admin.index'
-import { Route as AdminAssetsRouteImport } from './routes/admin.assets'
-import { Route as AdminComposerRouteImport } from './routes/admin.composer'
-import { Route as AdminCrisisRouteImport } from './routes/admin.crisis'
-import { Route as AdminMediaRouteImport } from './routes/admin.media'
-import { Route as AdminRecordsRouteImport } from './routes/admin.records'
-import { Route as CampaignsSlugRouteImport } from './routes/campaigns.$slug'
-import { Route as NewsSlugRouteImport } from './routes/news.$slug'
-import { Route as AdminPlansIndexRouteImport } from './routes/admin.plans.index'
-import { Route as AdminPlansIdRouteImport } from './routes/admin.plans.$id'
+import { Route as CityIndexRouteImport } from './routes/$city.index'
+import { Route as CityAdminRouteImport } from './routes/$city.admin'
+import { Route as CityArchiveRouteImport } from './routes/$city.archive'
+import { Route as CityCalendarRouteImport } from './routes/$city.calendar'
+import { Route as CityFeedDotjsonRouteImport } from './routes/$city.feed[.]json'
+import { Route as CityRssDotxmlRouteImport } from './routes/$city.rss[.]xml'
+import { Route as CitySubscribeRouteImport } from './routes/$city.subscribe'
+import { Route as DocsManualRouteImport } from './routes/docs.manual'
+import { Route as DocsSelfHostingRouteImport } from './routes/docs.self-hosting'
+import { Route as CityAdminIndexRouteImport } from './routes/$city.admin.index'
+import { Route as CityAdminAssetsRouteImport } from './routes/$city.admin.assets'
+import { Route as CityAdminComposerRouteImport } from './routes/$city.admin.composer'
+import { Route as CityAdminCrisisRouteImport } from './routes/$city.admin.crisis'
+import { Route as CityAdminMediaRouteImport } from './routes/$city.admin.media'
+import { Route as CityAdminRecordsRouteImport } from './routes/$city.admin.records'
+import { Route as CityAdminSettingsRouteImport } from './routes/$city.admin.settings'
+import { Route as CityCampaignsSlugRouteImport } from './routes/$city.campaigns.$slug'
+import { Route as CityNewsSlugRouteImport } from './routes/$city.news.$slug'
 import { Route as SharePlanTokenRouteImport } from './routes/share.plan.$token'
+import { Route as CityAdminPlansIndexRouteImport } from './routes/$city.admin.plans.index'
+import { Route as CityAdminPlansIdRouteImport } from './routes/$city.admin.plans.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AdminRoute = AdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
+const CityRoute = CityRouteImport.update({
+  id: '/$city',
+  path: '/$city',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ArchiveRoute = ArchiveRouteImport.update({
-  id: '/archive',
-  path: '/archive',
+const DemoRoute = DemoRouteImport.update({
+  id: '/demo',
+  path: '/demo',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CalendarRoute = CalendarRouteImport.update({
-  id: '/calendar',
-  path: '/calendar',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FeedDotjsonRoute = FeedDotjsonRouteImport.update({
-  id: '/feed.json',
-  path: '/feed.json',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RssDotxmlRoute = RssDotxmlRouteImport.update({
-  id: '/rss.xml',
-  path: '/rss.xml',
+const RegisterRoute = RegisterRouteImport.update({
+  id: '/register',
+  path: '/register',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SecurityRoute = SecurityRouteImport.update({
@@ -64,206 +61,288 @@ const SecurityRoute = SecurityRouteImport.update({
   path: '/security',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SubscribeRoute = SubscribeRouteImport.update({
-  id: '/subscribe',
-  path: '/subscribe',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminIndexRoute = AdminIndexRouteImport.update({
+const CityIndexRoute = CityIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => AdminRoute,
+  getParentRoute: () => CityRoute,
 } as any)
-const AdminAssetsRoute = AdminAssetsRouteImport.update({
+const CityAdminRoute = CityAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => CityRoute,
+} as any)
+const CityArchiveRoute = CityArchiveRouteImport.update({
+  id: '/archive',
+  path: '/archive',
+  getParentRoute: () => CityRoute,
+} as any)
+const CityCalendarRoute = CityCalendarRouteImport.update({
+  id: '/calendar',
+  path: '/calendar',
+  getParentRoute: () => CityRoute,
+} as any)
+const CityFeedDotjsonRoute = CityFeedDotjsonRouteImport.update({
+  id: '/feed.json',
+  path: '/feed.json',
+  getParentRoute: () => CityRoute,
+} as any)
+const CityRssDotxmlRoute = CityRssDotxmlRouteImport.update({
+  id: '/rss.xml',
+  path: '/rss.xml',
+  getParentRoute: () => CityRoute,
+} as any)
+const CitySubscribeRoute = CitySubscribeRouteImport.update({
+  id: '/subscribe',
+  path: '/subscribe',
+  getParentRoute: () => CityRoute,
+} as any)
+const DocsManualRoute = DocsManualRouteImport.update({
+  id: '/docs/manual',
+  path: '/docs/manual',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DocsSelfHostingRoute = DocsSelfHostingRouteImport.update({
+  id: '/docs/self-hosting',
+  path: '/docs/self-hosting',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CityAdminIndexRoute = CityAdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => CityAdminRoute,
+} as any)
+const CityAdminAssetsRoute = CityAdminAssetsRouteImport.update({
   id: '/assets',
   path: '/assets',
-  getParentRoute: () => AdminRoute,
+  getParentRoute: () => CityAdminRoute,
 } as any)
-const AdminComposerRoute = AdminComposerRouteImport.update({
+const CityAdminComposerRoute = CityAdminComposerRouteImport.update({
   id: '/composer',
   path: '/composer',
-  getParentRoute: () => AdminRoute,
+  getParentRoute: () => CityAdminRoute,
 } as any)
-const AdminCrisisRoute = AdminCrisisRouteImport.update({
+const CityAdminCrisisRoute = CityAdminCrisisRouteImport.update({
   id: '/crisis',
   path: '/crisis',
-  getParentRoute: () => AdminRoute,
+  getParentRoute: () => CityAdminRoute,
 } as any)
-const AdminMediaRoute = AdminMediaRouteImport.update({
+const CityAdminMediaRoute = CityAdminMediaRouteImport.update({
   id: '/media',
   path: '/media',
-  getParentRoute: () => AdminRoute,
+  getParentRoute: () => CityAdminRoute,
 } as any)
-const AdminRecordsRoute = AdminRecordsRouteImport.update({
+const CityAdminRecordsRoute = CityAdminRecordsRouteImport.update({
   id: '/records',
   path: '/records',
-  getParentRoute: () => AdminRoute,
+  getParentRoute: () => CityAdminRoute,
 } as any)
-const CampaignsSlugRoute = CampaignsSlugRouteImport.update({
+const CityAdminSettingsRoute = CityAdminSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => CityAdminRoute,
+} as any)
+const CityCampaignsSlugRoute = CityCampaignsSlugRouteImport.update({
   id: '/campaigns/$slug',
   path: '/campaigns/$slug',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => CityRoute,
 } as any)
-const NewsSlugRoute = NewsSlugRouteImport.update({
+const CityNewsSlugRoute = CityNewsSlugRouteImport.update({
   id: '/news/$slug',
   path: '/news/$slug',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminPlansIndexRoute = AdminPlansIndexRouteImport.update({
-  id: '/plans/',
-  path: '/plans/',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminPlansIdRoute = AdminPlansIdRouteImport.update({
-  id: '/plans/$id',
-  path: '/plans/$id',
-  getParentRoute: () => AdminRoute,
+  getParentRoute: () => CityRoute,
 } as any)
 const SharePlanTokenRoute = SharePlanTokenRouteImport.update({
   id: '/share/plan/$token',
   path: '/share/plan/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CityAdminPlansIndexRoute = CityAdminPlansIndexRouteImport.update({
+  id: '/plans/',
+  path: '/plans/',
+  getParentRoute: () => CityAdminRoute,
+} as any)
+const CityAdminPlansIdRoute = CityAdminPlansIdRouteImport.update({
+  id: '/plans/$id',
+  path: '/plans/$id',
+  getParentRoute: () => CityAdminRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/admin': typeof AdminRouteWithChildren
-  '/archive': typeof ArchiveRoute
-  '/calendar': typeof CalendarRoute
-  '/feed.json': typeof FeedDotjsonRoute
-  '/rss.xml': typeof RssDotxmlRoute
+  '/$city': typeof CityRouteWithChildren
+  '/demo': typeof DemoRoute
+  '/register': typeof RegisterRoute
   '/security': typeof SecurityRoute
-  '/subscribe': typeof SubscribeRoute
-  '/admin/assets': typeof AdminAssetsRoute
-  '/admin/composer': typeof AdminComposerRoute
-  '/admin/crisis': typeof AdminCrisisRoute
-  '/admin/media': typeof AdminMediaRoute
-  '/admin/records': typeof AdminRecordsRoute
-  '/campaigns/$slug': typeof CampaignsSlugRoute
-  '/news/$slug': typeof NewsSlugRoute
-  '/admin/': typeof AdminIndexRoute
-  '/admin/plans/$id': typeof AdminPlansIdRoute
+  '/$city/admin': typeof CityAdminRouteWithChildren
+  '/$city/archive': typeof CityArchiveRoute
+  '/$city/calendar': typeof CityCalendarRoute
+  '/$city/feed.json': typeof CityFeedDotjsonRoute
+  '/$city/rss.xml': typeof CityRssDotxmlRoute
+  '/$city/subscribe': typeof CitySubscribeRoute
+  '/docs/manual': typeof DocsManualRoute
+  '/docs/self-hosting': typeof DocsSelfHostingRoute
+  '/$city/': typeof CityIndexRoute
+  '/$city/admin/assets': typeof CityAdminAssetsRoute
+  '/$city/admin/composer': typeof CityAdminComposerRoute
+  '/$city/admin/crisis': typeof CityAdminCrisisRoute
+  '/$city/admin/media': typeof CityAdminMediaRoute
+  '/$city/admin/records': typeof CityAdminRecordsRoute
+  '/$city/admin/settings': typeof CityAdminSettingsRoute
+  '/$city/campaigns/$slug': typeof CityCampaignsSlugRoute
+  '/$city/news/$slug': typeof CityNewsSlugRoute
   '/share/plan/$token': typeof SharePlanTokenRoute
-  '/admin/plans/': typeof AdminPlansIndexRoute
+  '/$city/admin/': typeof CityAdminIndexRoute
+  '/$city/admin/plans/$id': typeof CityAdminPlansIdRoute
+  '/$city/admin/plans/': typeof CityAdminPlansIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/archive': typeof ArchiveRoute
-  '/calendar': typeof CalendarRoute
-  '/feed.json': typeof FeedDotjsonRoute
-  '/rss.xml': typeof RssDotxmlRoute
+  '/demo': typeof DemoRoute
+  '/register': typeof RegisterRoute
   '/security': typeof SecurityRoute
-  '/subscribe': typeof SubscribeRoute
-  '/admin/assets': typeof AdminAssetsRoute
-  '/admin/composer': typeof AdminComposerRoute
-  '/admin/crisis': typeof AdminCrisisRoute
-  '/admin/media': typeof AdminMediaRoute
-  '/admin/records': typeof AdminRecordsRoute
-  '/campaigns/$slug': typeof CampaignsSlugRoute
-  '/news/$slug': typeof NewsSlugRoute
-  '/admin': typeof AdminIndexRoute
-  '/admin/plans/$id': typeof AdminPlansIdRoute
+  '/$city/archive': typeof CityArchiveRoute
+  '/$city/calendar': typeof CityCalendarRoute
+  '/$city/feed.json': typeof CityFeedDotjsonRoute
+  '/$city/rss.xml': typeof CityRssDotxmlRoute
+  '/$city/subscribe': typeof CitySubscribeRoute
+  '/docs/manual': typeof DocsManualRoute
+  '/docs/self-hosting': typeof DocsSelfHostingRoute
+  '/$city': typeof CityIndexRoute
+  '/$city/admin/assets': typeof CityAdminAssetsRoute
+  '/$city/admin/composer': typeof CityAdminComposerRoute
+  '/$city/admin/crisis': typeof CityAdminCrisisRoute
+  '/$city/admin/media': typeof CityAdminMediaRoute
+  '/$city/admin/records': typeof CityAdminRecordsRoute
+  '/$city/admin/settings': typeof CityAdminSettingsRoute
+  '/$city/campaigns/$slug': typeof CityCampaignsSlugRoute
+  '/$city/news/$slug': typeof CityNewsSlugRoute
   '/share/plan/$token': typeof SharePlanTokenRoute
-  '/admin/plans': typeof AdminPlansIndexRoute
+  '/$city/admin': typeof CityAdminIndexRoute
+  '/$city/admin/plans/$id': typeof CityAdminPlansIdRoute
+  '/$city/admin/plans': typeof CityAdminPlansIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/admin': typeof AdminRouteWithChildren
-  '/archive': typeof ArchiveRoute
-  '/calendar': typeof CalendarRoute
-  '/feed.json': typeof FeedDotjsonRoute
-  '/rss.xml': typeof RssDotxmlRoute
+  '/$city': typeof CityRouteWithChildren
+  '/demo': typeof DemoRoute
+  '/register': typeof RegisterRoute
   '/security': typeof SecurityRoute
-  '/subscribe': typeof SubscribeRoute
-  '/admin/assets': typeof AdminAssetsRoute
-  '/admin/composer': typeof AdminComposerRoute
-  '/admin/crisis': typeof AdminCrisisRoute
-  '/admin/media': typeof AdminMediaRoute
-  '/admin/records': typeof AdminRecordsRoute
-  '/campaigns/$slug': typeof CampaignsSlugRoute
-  '/news/$slug': typeof NewsSlugRoute
-  '/admin/': typeof AdminIndexRoute
-  '/admin/plans/$id': typeof AdminPlansIdRoute
+  '/$city/admin': typeof CityAdminRouteWithChildren
+  '/$city/archive': typeof CityArchiveRoute
+  '/$city/calendar': typeof CityCalendarRoute
+  '/$city/feed.json': typeof CityFeedDotjsonRoute
+  '/$city/rss.xml': typeof CityRssDotxmlRoute
+  '/$city/subscribe': typeof CitySubscribeRoute
+  '/docs/manual': typeof DocsManualRoute
+  '/docs/self-hosting': typeof DocsSelfHostingRoute
+  '/$city/': typeof CityIndexRoute
+  '/$city/admin/assets': typeof CityAdminAssetsRoute
+  '/$city/admin/composer': typeof CityAdminComposerRoute
+  '/$city/admin/crisis': typeof CityAdminCrisisRoute
+  '/$city/admin/media': typeof CityAdminMediaRoute
+  '/$city/admin/records': typeof CityAdminRecordsRoute
+  '/$city/admin/settings': typeof CityAdminSettingsRoute
+  '/$city/campaigns/$slug': typeof CityCampaignsSlugRoute
+  '/$city/news/$slug': typeof CityNewsSlugRoute
   '/share/plan/$token': typeof SharePlanTokenRoute
-  '/admin/plans/': typeof AdminPlansIndexRoute
+  '/$city/admin/': typeof CityAdminIndexRoute
+  '/$city/admin/plans/$id': typeof CityAdminPlansIdRoute
+  '/$city/admin/plans/': typeof CityAdminPlansIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/admin'
-    | '/archive'
-    | '/calendar'
-    | '/feed.json'
-    | '/rss.xml'
+    | '/$city'
+    | '/demo'
+    | '/register'
     | '/security'
-    | '/subscribe'
-    | '/admin/assets'
-    | '/admin/composer'
-    | '/admin/crisis'
-    | '/admin/media'
-    | '/admin/records'
-    | '/campaigns/$slug'
-    | '/news/$slug'
-    | '/admin/'
-    | '/admin/plans/$id'
+    | '/$city/admin'
+    | '/$city/archive'
+    | '/$city/calendar'
+    | '/$city/feed.json'
+    | '/$city/rss.xml'
+    | '/$city/subscribe'
+    | '/docs/manual'
+    | '/docs/self-hosting'
+    | '/$city/'
+    | '/$city/admin/assets'
+    | '/$city/admin/composer'
+    | '/$city/admin/crisis'
+    | '/$city/admin/media'
+    | '/$city/admin/records'
+    | '/$city/admin/settings'
+    | '/$city/campaigns/$slug'
+    | '/$city/news/$slug'
     | '/share/plan/$token'
-    | '/admin/plans/'
+    | '/$city/admin/'
+    | '/$city/admin/plans/$id'
+    | '/$city/admin/plans/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/archive'
-    | '/calendar'
-    | '/feed.json'
-    | '/rss.xml'
+    | '/demo'
+    | '/register'
     | '/security'
-    | '/subscribe'
-    | '/admin/assets'
-    | '/admin/composer'
-    | '/admin/crisis'
-    | '/admin/media'
-    | '/admin/records'
-    | '/campaigns/$slug'
-    | '/news/$slug'
-    | '/admin'
-    | '/admin/plans/$id'
+    | '/$city/archive'
+    | '/$city/calendar'
+    | '/$city/feed.json'
+    | '/$city/rss.xml'
+    | '/$city/subscribe'
+    | '/docs/manual'
+    | '/docs/self-hosting'
+    | '/$city'
+    | '/$city/admin/assets'
+    | '/$city/admin/composer'
+    | '/$city/admin/crisis'
+    | '/$city/admin/media'
+    | '/$city/admin/records'
+    | '/$city/admin/settings'
+    | '/$city/campaigns/$slug'
+    | '/$city/news/$slug'
     | '/share/plan/$token'
-    | '/admin/plans'
+    | '/$city/admin'
+    | '/$city/admin/plans/$id'
+    | '/$city/admin/plans'
   id:
     | '__root__'
     | '/'
-    | '/admin'
-    | '/archive'
-    | '/calendar'
-    | '/feed.json'
-    | '/rss.xml'
+    | '/$city'
+    | '/demo'
+    | '/register'
     | '/security'
-    | '/subscribe'
-    | '/admin/assets'
-    | '/admin/composer'
-    | '/admin/crisis'
-    | '/admin/media'
-    | '/admin/records'
-    | '/campaigns/$slug'
-    | '/news/$slug'
-    | '/admin/'
-    | '/admin/plans/$id'
+    | '/$city/admin'
+    | '/$city/archive'
+    | '/$city/calendar'
+    | '/$city/feed.json'
+    | '/$city/rss.xml'
+    | '/$city/subscribe'
+    | '/docs/manual'
+    | '/docs/self-hosting'
+    | '/$city/'
+    | '/$city/admin/assets'
+    | '/$city/admin/composer'
+    | '/$city/admin/crisis'
+    | '/$city/admin/media'
+    | '/$city/admin/records'
+    | '/$city/admin/settings'
+    | '/$city/campaigns/$slug'
+    | '/$city/news/$slug'
     | '/share/plan/$token'
-    | '/admin/plans/'
+    | '/$city/admin/'
+    | '/$city/admin/plans/$id'
+    | '/$city/admin/plans/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AdminRoute: typeof AdminRouteWithChildren
-  ArchiveRoute: typeof ArchiveRoute
-  CalendarRoute: typeof CalendarRoute
-  FeedDotjsonRoute: typeof FeedDotjsonRoute
-  RssDotxmlRoute: typeof RssDotxmlRoute
+  CityRoute: typeof CityRouteWithChildren
+  DemoRoute: typeof DemoRoute
+  RegisterRoute: typeof RegisterRoute
   SecurityRoute: typeof SecurityRoute
-  SubscribeRoute: typeof SubscribeRoute
-  CampaignsSlugRoute: typeof CampaignsSlugRoute
-  NewsSlugRoute: typeof NewsSlugRoute
+  DocsManualRoute: typeof DocsManualRoute
+  DocsSelfHostingRoute: typeof DocsSelfHostingRoute
   SharePlanTokenRoute: typeof SharePlanTokenRoute
 }
 
@@ -276,39 +355,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin': {
-      id: '/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AdminRouteImport
+    '/$city': {
+      id: '/$city'
+      path: '/$city'
+      fullPath: '/$city'
+      preLoaderRoute: typeof CityRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/archive': {
-      id: '/archive'
-      path: '/archive'
-      fullPath: '/archive'
-      preLoaderRoute: typeof ArchiveRouteImport
+    '/demo': {
+      id: '/demo'
+      path: '/demo'
+      fullPath: '/demo'
+      preLoaderRoute: typeof DemoRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/calendar': {
-      id: '/calendar'
-      path: '/calendar'
-      fullPath: '/calendar'
-      preLoaderRoute: typeof CalendarRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/feed.json': {
-      id: '/feed.json'
-      path: '/feed.json'
-      fullPath: '/feed.json'
-      preLoaderRoute: typeof FeedDotjsonRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/rss.xml': {
-      id: '/rss.xml'
-      path: '/rss.xml'
-      fullPath: '/rss.xml'
-      preLoaderRoute: typeof RssDotxmlRouteImport
+    '/register': {
+      id: '/register'
+      path: '/register'
+      fullPath: '/register'
+      preLoaderRoute: typeof RegisterRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/security': {
@@ -318,82 +383,131 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SecurityRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/subscribe': {
-      id: '/subscribe'
-      path: '/subscribe'
-      fullPath: '/subscribe'
-      preLoaderRoute: typeof SubscribeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/': {
-      id: '/admin/'
+    '/$city/': {
+      id: '/$city/'
       path: '/'
-      fullPath: '/admin/'
-      preLoaderRoute: typeof AdminIndexRouteImport
-      parentRoute: typeof AdminRoute
+      fullPath: '/$city/'
+      preLoaderRoute: typeof CityIndexRouteImport
+      parentRoute: typeof CityRoute
     }
-    '/admin/assets': {
-      id: '/admin/assets'
+    '/$city/admin': {
+      id: '/$city/admin'
+      path: '/admin'
+      fullPath: '/$city/admin'
+      preLoaderRoute: typeof CityAdminRouteImport
+      parentRoute: typeof CityRoute
+    }
+    '/$city/archive': {
+      id: '/$city/archive'
+      path: '/archive'
+      fullPath: '/$city/archive'
+      preLoaderRoute: typeof CityArchiveRouteImport
+      parentRoute: typeof CityRoute
+    }
+    '/$city/calendar': {
+      id: '/$city/calendar'
+      path: '/calendar'
+      fullPath: '/$city/calendar'
+      preLoaderRoute: typeof CityCalendarRouteImport
+      parentRoute: typeof CityRoute
+    }
+    '/$city/feed.json': {
+      id: '/$city/feed.json'
+      path: '/feed.json'
+      fullPath: '/$city/feed.json'
+      preLoaderRoute: typeof CityFeedDotjsonRouteImport
+      parentRoute: typeof CityRoute
+    }
+    '/$city/rss.xml': {
+      id: '/$city/rss.xml'
+      path: '/rss.xml'
+      fullPath: '/$city/rss.xml'
+      preLoaderRoute: typeof CityRssDotxmlRouteImport
+      parentRoute: typeof CityRoute
+    }
+    '/$city/subscribe': {
+      id: '/$city/subscribe'
+      path: '/subscribe'
+      fullPath: '/$city/subscribe'
+      preLoaderRoute: typeof CitySubscribeRouteImport
+      parentRoute: typeof CityRoute
+    }
+    '/docs/manual': {
+      id: '/docs/manual'
+      path: '/docs/manual'
+      fullPath: '/docs/manual'
+      preLoaderRoute: typeof DocsManualRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/docs/self-hosting': {
+      id: '/docs/self-hosting'
+      path: '/docs/self-hosting'
+      fullPath: '/docs/self-hosting'
+      preLoaderRoute: typeof DocsSelfHostingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$city/admin/': {
+      id: '/$city/admin/'
+      path: '/'
+      fullPath: '/$city/admin/'
+      preLoaderRoute: typeof CityAdminIndexRouteImport
+      parentRoute: typeof CityAdminRoute
+    }
+    '/$city/admin/assets': {
+      id: '/$city/admin/assets'
       path: '/assets'
-      fullPath: '/admin/assets'
-      preLoaderRoute: typeof AdminAssetsRouteImport
-      parentRoute: typeof AdminRoute
+      fullPath: '/$city/admin/assets'
+      preLoaderRoute: typeof CityAdminAssetsRouteImport
+      parentRoute: typeof CityAdminRoute
     }
-    '/admin/composer': {
-      id: '/admin/composer'
+    '/$city/admin/composer': {
+      id: '/$city/admin/composer'
       path: '/composer'
-      fullPath: '/admin/composer'
-      preLoaderRoute: typeof AdminComposerRouteImport
-      parentRoute: typeof AdminRoute
+      fullPath: '/$city/admin/composer'
+      preLoaderRoute: typeof CityAdminComposerRouteImport
+      parentRoute: typeof CityAdminRoute
     }
-    '/admin/crisis': {
-      id: '/admin/crisis'
+    '/$city/admin/crisis': {
+      id: '/$city/admin/crisis'
       path: '/crisis'
-      fullPath: '/admin/crisis'
-      preLoaderRoute: typeof AdminCrisisRouteImport
-      parentRoute: typeof AdminRoute
+      fullPath: '/$city/admin/crisis'
+      preLoaderRoute: typeof CityAdminCrisisRouteImport
+      parentRoute: typeof CityAdminRoute
     }
-    '/admin/media': {
-      id: '/admin/media'
+    '/$city/admin/media': {
+      id: '/$city/admin/media'
       path: '/media'
-      fullPath: '/admin/media'
-      preLoaderRoute: typeof AdminMediaRouteImport
-      parentRoute: typeof AdminRoute
+      fullPath: '/$city/admin/media'
+      preLoaderRoute: typeof CityAdminMediaRouteImport
+      parentRoute: typeof CityAdminRoute
     }
-    '/admin/records': {
-      id: '/admin/records'
+    '/$city/admin/records': {
+      id: '/$city/admin/records'
       path: '/records'
-      fullPath: '/admin/records'
-      preLoaderRoute: typeof AdminRecordsRouteImport
-      parentRoute: typeof AdminRoute
+      fullPath: '/$city/admin/records'
+      preLoaderRoute: typeof CityAdminRecordsRouteImport
+      parentRoute: typeof CityAdminRoute
     }
-    '/campaigns/$slug': {
-      id: '/campaigns/$slug'
+    '/$city/admin/settings': {
+      id: '/$city/admin/settings'
+      path: '/settings'
+      fullPath: '/$city/admin/settings'
+      preLoaderRoute: typeof CityAdminSettingsRouteImport
+      parentRoute: typeof CityAdminRoute
+    }
+    '/$city/campaigns/$slug': {
+      id: '/$city/campaigns/$slug'
       path: '/campaigns/$slug'
-      fullPath: '/campaigns/$slug'
-      preLoaderRoute: typeof CampaignsSlugRouteImport
-      parentRoute: typeof rootRouteImport
+      fullPath: '/$city/campaigns/$slug'
+      preLoaderRoute: typeof CityCampaignsSlugRouteImport
+      parentRoute: typeof CityRoute
     }
-    '/news/$slug': {
-      id: '/news/$slug'
+    '/$city/news/$slug': {
+      id: '/$city/news/$slug'
       path: '/news/$slug'
-      fullPath: '/news/$slug'
-      preLoaderRoute: typeof NewsSlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/plans/': {
-      id: '/admin/plans/'
-      path: '/plans'
-      fullPath: '/admin/plans/'
-      preLoaderRoute: typeof AdminPlansIndexRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/plans/$id': {
-      id: '/admin/plans/$id'
-      path: '/plans/$id'
-      fullPath: '/admin/plans/$id'
-      preLoaderRoute: typeof AdminPlansIdRouteImport
-      parentRoute: typeof AdminRoute
+      fullPath: '/$city/news/$slug'
+      preLoaderRoute: typeof CityNewsSlugRouteImport
+      parentRoute: typeof CityRoute
     }
     '/share/plan/$token': {
       id: '/share/plan/$token'
@@ -402,44 +516,85 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SharePlanTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/$city/admin/plans/': {
+      id: '/$city/admin/plans/'
+      path: '/plans'
+      fullPath: '/$city/admin/plans/'
+      preLoaderRoute: typeof CityAdminPlansIndexRouteImport
+      parentRoute: typeof CityAdminRoute
+    }
+    '/$city/admin/plans/$id': {
+      id: '/$city/admin/plans/$id'
+      path: '/plans/$id'
+      fullPath: '/$city/admin/plans/$id'
+      preLoaderRoute: typeof CityAdminPlansIdRouteImport
+      parentRoute: typeof CityAdminRoute
+    }
   }
 }
 
-interface AdminRouteChildren {
-  AdminAssetsRoute: typeof AdminAssetsRoute
-  AdminComposerRoute: typeof AdminComposerRoute
-  AdminCrisisRoute: typeof AdminCrisisRoute
-  AdminMediaRoute: typeof AdminMediaRoute
-  AdminRecordsRoute: typeof AdminRecordsRoute
-  AdminIndexRoute: typeof AdminIndexRoute
-  AdminPlansIdRoute: typeof AdminPlansIdRoute
-  AdminPlansIndexRoute: typeof AdminPlansIndexRoute
+interface CityAdminRouteChildren {
+  CityAdminAssetsRoute: typeof CityAdminAssetsRoute
+  CityAdminComposerRoute: typeof CityAdminComposerRoute
+  CityAdminCrisisRoute: typeof CityAdminCrisisRoute
+  CityAdminMediaRoute: typeof CityAdminMediaRoute
+  CityAdminRecordsRoute: typeof CityAdminRecordsRoute
+  CityAdminSettingsRoute: typeof CityAdminSettingsRoute
+  CityAdminIndexRoute: typeof CityAdminIndexRoute
+  CityAdminPlansIdRoute: typeof CityAdminPlansIdRoute
+  CityAdminPlansIndexRoute: typeof CityAdminPlansIndexRoute
 }
 
-const AdminRouteChildren: AdminRouteChildren = {
-  AdminAssetsRoute: AdminAssetsRoute,
-  AdminComposerRoute: AdminComposerRoute,
-  AdminCrisisRoute: AdminCrisisRoute,
-  AdminMediaRoute: AdminMediaRoute,
-  AdminRecordsRoute: AdminRecordsRoute,
-  AdminIndexRoute: AdminIndexRoute,
-  AdminPlansIdRoute: AdminPlansIdRoute,
-  AdminPlansIndexRoute: AdminPlansIndexRoute,
+const CityAdminRouteChildren: CityAdminRouteChildren = {
+  CityAdminAssetsRoute: CityAdminAssetsRoute,
+  CityAdminComposerRoute: CityAdminComposerRoute,
+  CityAdminCrisisRoute: CityAdminCrisisRoute,
+  CityAdminMediaRoute: CityAdminMediaRoute,
+  CityAdminRecordsRoute: CityAdminRecordsRoute,
+  CityAdminSettingsRoute: CityAdminSettingsRoute,
+  CityAdminIndexRoute: CityAdminIndexRoute,
+  CityAdminPlansIdRoute: CityAdminPlansIdRoute,
+  CityAdminPlansIndexRoute: CityAdminPlansIndexRoute,
 }
 
-const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+const CityAdminRouteWithChildren = CityAdminRoute._addFileChildren(
+  CityAdminRouteChildren,
+)
+
+interface CityRouteChildren {
+  CityAdminRoute: typeof CityAdminRouteWithChildren
+  CityArchiveRoute: typeof CityArchiveRoute
+  CityCalendarRoute: typeof CityCalendarRoute
+  CityFeedDotjsonRoute: typeof CityFeedDotjsonRoute
+  CityRssDotxmlRoute: typeof CityRssDotxmlRoute
+  CitySubscribeRoute: typeof CitySubscribeRoute
+  CityIndexRoute: typeof CityIndexRoute
+  CityCampaignsSlugRoute: typeof CityCampaignsSlugRoute
+  CityNewsSlugRoute: typeof CityNewsSlugRoute
+}
+
+const CityRouteChildren: CityRouteChildren = {
+  CityAdminRoute: CityAdminRouteWithChildren,
+  CityArchiveRoute: CityArchiveRoute,
+  CityCalendarRoute: CityCalendarRoute,
+  CityFeedDotjsonRoute: CityFeedDotjsonRoute,
+  CityRssDotxmlRoute: CityRssDotxmlRoute,
+  CitySubscribeRoute: CitySubscribeRoute,
+  CityIndexRoute: CityIndexRoute,
+  CityCampaignsSlugRoute: CityCampaignsSlugRoute,
+  CityNewsSlugRoute: CityNewsSlugRoute,
+}
+
+const CityRouteWithChildren = CityRoute._addFileChildren(CityRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AdminRoute: AdminRouteWithChildren,
-  ArchiveRoute: ArchiveRoute,
-  CalendarRoute: CalendarRoute,
-  FeedDotjsonRoute: FeedDotjsonRoute,
-  RssDotxmlRoute: RssDotxmlRoute,
+  CityRoute: CityRouteWithChildren,
+  DemoRoute: DemoRoute,
+  RegisterRoute: RegisterRoute,
   SecurityRoute: SecurityRoute,
-  SubscribeRoute: SubscribeRoute,
-  CampaignsSlugRoute: CampaignsSlugRoute,
-  NewsSlugRoute: NewsSlugRoute,
+  DocsManualRoute: DocsManualRoute,
+  DocsSelfHostingRoute: DocsSelfHostingRoute,
   SharePlanTokenRoute: SharePlanTokenRoute,
 }
 export const routeTree = rootRouteImport

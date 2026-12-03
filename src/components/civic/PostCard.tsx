@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { departmentName } from "@/city.config";
+import { deptName } from "@/city.config";
+import { useCity } from "@/lib/city-context";
 import { useCivic } from "@/lib/store";
 import type { Post } from "@/lib/types";
 
@@ -13,6 +14,7 @@ export function fmtDate(iso: string, opts: Intl.DateTimeFormatOptions = { dateSt
 }
 
 export function PostCard({ post, priority = false }: { post: Post; priority?: boolean }) {
+  const city = useCity();
   const { state, t } = useCivic();
   const l = localized(post, state.lang);
   return (
@@ -24,11 +26,11 @@ export function PostCard({ post, priority = false }: { post: Post; priority?: bo
       )}
       <div className="flex flex-1 flex-col gap-2 p-5">
         <p className="flex flex-wrap items-center gap-2 text-xs font-medium">
-          <span className="rounded-sm bg-accent px-2 py-0.5 text-accent-foreground">{departmentName(post.department)}</span>
+          <span className="rounded-sm bg-accent px-2 py-0.5 text-accent-foreground">{deptName(city, post.department)}</span>
           {post.publishedAt && <time dateTime={post.publishedAt} className="text-muted-foreground">{fmtDate(post.publishedAt)}</time>}
         </p>
         <h3 className="text-lg font-bold leading-snug">
-          <Link to="/news/$slug" params={{ slug: post.slug }} className="after:absolute after:inset-0 hover:underline focus-visible:underline">
+          <Link to="/$city/news/$slug" params={{ city: city.slug, slug: post.slug }} className="after:absolute after:inset-0 hover:underline focus-visible:underline">
             {l.title}
           </Link>
         </h3>

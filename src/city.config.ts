@@ -1,6 +1,7 @@
 /**
- * CommonWire white-label configuration.
- * Edit this ONE file to rebrand the platform for your municipality.
+ * CommonWire city configuration shape and the default (sample) city.
+ * On the hosted platform each registered city stores its own config in the `cities` table;
+ * a single-city self-host can edit `cityConfig` below.
  */
 export type DepartmentId =
   | "parks"
@@ -51,6 +52,8 @@ export const cityConfig: CityConfig = {
   ],
 };
 
-export function departmentName(id: DepartmentId): string {
-  return cityConfig.activeDepartments.find((d) => d.id === id)?.name ?? id;
+export const allDepartments: { id: DepartmentId; name: string }[] = cityConfig.activeDepartments;
+
+export function deptName(city: Pick<CityConfig, "activeDepartments">, id: DepartmentId): string {
+  return city.activeDepartments.find((d) => d.id === id)?.name ?? allDepartments.find((d) => d.id === id)?.name ?? id;
 }

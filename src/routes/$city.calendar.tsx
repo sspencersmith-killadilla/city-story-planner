@@ -3,7 +3,7 @@ import { EventCard } from "@/components/civic/EventCard";
 import { pageHead } from "@/lib/head";
 import { useCivic } from "@/lib/store";
 
-export const Route = createFileRoute("/calendar")({
+export const Route = createFileRoute("/$city/calendar")({
   head: () => pageHead("Community calendar", "Upcoming city meetings, events and programs with one-click calendar export."),
   component: CalendarPage,
 });

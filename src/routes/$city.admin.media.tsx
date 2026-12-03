@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Mail, Plus } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { cityConfig } from "@/city.config";
+import { useCity } from "@/lib/city-context";
 import { fmtDate } from "@/components/civic/PostCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,9 +10,10 @@ import { Label } from "@/components/ui/label";
 import { newId, useCivic } from "@/lib/store";
 import type { PressInquiry } from "@/lib/types";
 
-export const Route = createFileRoute("/admin/media")({ component: Media });
+export const Route = createFileRoute("/$city/admin/media")({ component: Media });
 
 function Media() {
+  const city = useCity();
   const { state, update, user, log, archive } = useCivic();
   const [c, setC] = useState({ name: "", outlet: "", email: "", phone: "", beat: "" });
   const [iq, setIq] = useState({ reporter: "", outlet: "", topic: "", deadline: "" });
@@ -20,7 +21,7 @@ function Media() {
   const distribute = (pid: string) => {
     const p = state.posts.find((x) => x.id === pid)!;
     const bcc = state.media.map((m) => m.email).join(",");
-    const body = `FOR IMMEDIATE RELEASE\n\n${p.title}\n\n${p.summary}\n\n${p.body}\n\n###\nMedia contact: ${cityConfig.contact.email} | ${cityConfig.contact.phone}`;
+    const body = `FOR IMMEDIATE RELEASE\n\n${p.title}\n\n${p.summary}\n\n${p.body}\n\n###\nMedia contact: ${city.contact.email} | ${city.contact.phone}`;
     window.location.href = `mailto:?bcc=${encodeURIComponent(bcc)}&subject=${encodeURIComponent(`Press release: ${p.title}`)}&body=${encodeURIComponent(body)}`;
     archive({ id: newId("ar"), kind: "press", title: `Press release distributed: ${p.title}`, body, department: p.department, authorId: user.id, at: new Date().toISOString(), metrics: { recipients: state.media.length, opens: 0, clicks: 0 } });
     log("distributed press release", p.title);

@@ -3,14 +3,15 @@ import { CheckCircle2, MailCheck } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { cityConfig, type DepartmentId } from "@/city.config";
+import { type DepartmentId } from "@/city.config";
+import { useCity } from "@/lib/city-context";
 import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/head";
 import { confirmSubscription, getSubscriptionStatus, subscribe, unsubscribe } from "@/lib/civic.functions";
 import { useCivic } from "@/lib/store";
 
 type Search = { token?: string; confirm?: string };
-export const Route = createFileRoute("/subscribe")({
+export const Route = createFileRoute("/$city/subscribe")({
   validateSearch: (s: Record<string, unknown>): Search => ({
     ...(typeof s["token"] === "string" ? { token: s["token"] } : {}),
     ...(typeof s["confirm"] === "string" ? { confirm: s["confirm"] } : {}),
@@ -19,8 +20,8 @@ export const Route = createFileRoute("/subscribe")({
   component: SubscribePage,
 });
 
-const SMS_CONSENT = `By checking this box, I agree to receive recurring automated text messages from the ${cityConfig.cityName} at the number provided about the topics I selected. Consent is not a condition of any purchase or service. Msg & data rates may apply. Reply STOP to cancel, HELP for help.`;
-const EMAIL_CONSENT = `I agree to receive emails from the ${cityConfig.cityName} about the topics I selected. Every email includes a one-click unsubscribe link.`;
+const smsConsent = (cityName: string) => `By checking this box, I agree to receive recurring automated text messages from the ${cityName} at the number provided about the topics I selected. Consent is not a condition of any purchase or service. Msg & data rates may apply. Reply STOP to cancel, HELP for help.`;
+const emailConsent = (cityName: string) => `I agree to receive emails from the ${cityName} about the topics I selected. Every email includes a one-click unsubscribe link.`;
 
 function TokenView({ token, confirm }: { token: string; confirm: boolean }) {
   const confirmFn = useServerFn(confirmSubscription);
@@ -56,6 +57,7 @@ function TokenView({ token, confirm }: { token: string; confirm: boolean }) {
 }
 
 function SubscribePage() {
+  const city = useCity();
   const { t } = useCivic();
   const search = Route.useSearch();
   const subscribeFn = useServerFn(subscribe);
@@ -78,7 +80,7 @@ function SubscribePage() {
     if (topics.length === 0) return setError("Choose at least one topic.");
     if (!consent) return setError("Please check the consent box to continue.");
     setError(""); setBusy(true);
-    const r = await subscribeFn({ data: { channel, contact, topics, zones, consentText: channel === "sms" ? SMS_CONSENT : EMAIL_CONSENT } }).catch(() => ({ ok: false as const, token: null }));
+    const r = await subscribeFn({ data: { cityId: city.id, channel, contact, topics, zones, consentText: channel === "sms" ? smsConsent(city.cityName) : emailConsent(city.cityName) } }).catch(() => ({ ok: false as const, token: null, confirmationSent: false }));
     setBusy(false);
     if (!r.ok) return setError("We couldn't save your subscription. Please try again.");
     setSentTo(contact);
@@ -107,12 +109,12 @@ function SubscribePage() {
           <input id="contact" type={channel === "email" ? "email" : "tel"} autoComplete={channel === "email" ? "email" : "tel"} value={contact} onChange={(e) => setContact(e.target.value)} className="mt-1 h-11 w-full rounded-md border border-input bg-background px-3" aria-describedby={error ? "sub-error" : undefined} />
         </fieldset>
         <fieldset><legend className="font-semibold">Topics and departments</legend>
-          <div className="mt-3 grid gap-2 sm:grid-cols-2">{cityConfig.activeDepartments.map((d) => <label key={d.id} className={box}><input type="checkbox" className="size-4" checked={topics.includes(d.id)} onChange={() => setTopics((x) => toggle(x, d.id))} />{d.name}</label>)}</div>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">{city.activeDepartments.map((d) => <label key={d.id} className={box}><input type="checkbox" className="size-4" checked={topics.includes(d.id)} onChange={() => setTopics((x) => toggle(x, d.id))} />{d.name}</label>)}</div>
         </fieldset>
         <fieldset><legend className="font-semibold">Neighborhood zones <span className="font-normal text-muted-foreground">(optional; leave blank for citywide)</span></legend>
-          <div className="mt-3 grid gap-2 sm:grid-cols-2">{cityConfig.neighborhoods.map((z) => <label key={z} className={box}><input type="checkbox" className="size-4" checked={zones.includes(z)} onChange={() => setZones((x) => toggle(x, z))} />{z}</label>)}</div>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">{city.neighborhoods.map((z) => <label key={z} className={box}><input type="checkbox" className="size-4" checked={zones.includes(z)} onChange={() => setZones((x) => toggle(x, z))} />{z}</label>)}</div>
         </fieldset>
-        <label className="flex items-start gap-3 rounded-md border bg-surface p-4 text-sm"><input type="checkbox" className="mt-0.5 size-4 shrink-0" checked={consent} onChange={(e) => setConsent(e.target.checked)} /><span>{channel === "sms" ? SMS_CONSENT : EMAIL_CONSENT}</span></label>
+        <label className="flex items-start gap-3 rounded-md border bg-surface p-4 text-sm"><input type="checkbox" className="mt-0.5 size-4 shrink-0" checked={consent} onChange={(e) => setConsent(e.target.checked)} /><span>{channel === "sms" ? smsConsent(city.cityName) : emailConsent(city.cityName)}</span></label>
         {error && <p id="sub-error" role="alert" className="font-medium text-destructive">{error}</p>}
         <Button type="submit" className="h-11 px-6" disabled={busy}>{busy ? "Saving…" : "Subscribe"}</Button>
         <p className="text-xs text-muted-foreground">We keep a record of your consent as required by law. Your contact details are never published in the public archive.</p>

@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { AlertTriangle, Info, Siren, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { cityConfig } from "@/city.config";
+import { useCity } from "@/lib/city-context";
 import { CommonWireLogo } from "./CommonWireLogo";
 import { useCivic } from "@/lib/store";
 import type { Severity } from "@/lib/types";
@@ -15,6 +15,7 @@ const sevStyle: Record<Severity, string> = {
 const sevIcon = { info: Info, advisory: AlertTriangle, emergency: Siren };
 
 export function AlertBanner() {
+  const city = useCity();
   const { state, t } = useCivic();
   const [now, setNow] = useState<number | null>(null);
   const [hidden, setHidden] = useState<string[]>([]);
@@ -37,7 +38,7 @@ export function AlertBanner() {
                   <span className="mr-2 rounded-sm bg-background/90 px-1.5 py-0.5 text-xs font-bold uppercase tracking-wide text-foreground">{t(`alert.${a.severity}`)}</span>
                   <strong className="font-semibold">{a.title}.</strong> {a.message}{" "}
                   <span className="whitespace-nowrap opacity-90">
-                    {t("alert.expires")} {new Date(a.expiresAt).toLocaleString("en-US", { timeZone: cityConfig.timezone, dateStyle: "medium", timeStyle: "short" })}
+                    {t("alert.expires")} {new Date(a.expiresAt).toLocaleString("en-US", { timeZone: city.timezone, dateStyle: "medium", timeStyle: "short" })}
                   </span>
                 </p>
               </div>
@@ -55,20 +56,21 @@ export function AlertBanner() {
 }
 
 export function SiteHeader() {
+  const city = useCity();
   const { state, update, t } = useCivic();
   const links = [
-    { to: "/", label: t("nav.news") },
-    { to: "/calendar", label: t("nav.calendar") },
-    { to: "/subscribe", label: t("nav.subscribe") },
-    { to: "/archive", label: t("nav.archive") },
+    { to: "/$city", params: { city: city.slug }, label: t("nav.news") },
+    { to: "/$city/calendar", params: { city: city.slug }, label: t("nav.calendar") },
+    { to: "/$city/subscribe", params: { city: city.slug }, label: t("nav.subscribe") },
+    { to: "/$city/archive", params: { city: city.slug }, label: t("nav.archive") },
   ] as const;
   return (
     <header className="no-print border-b bg-card">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-        <Link to="/" className="flex items-center gap-3 rounded-md">
-          <img src={cityConfig.sealUrl} alt="" width={40} height={40} className="size-10" />
+        <Link to="/$city" params={{ city: city.slug }} className="flex items-center gap-3 rounded-md">
+          <img src={city.sealUrl} alt="" width={40} height={40} className="size-10" />
           <span className="leading-tight">
-            <span className="block font-heading text-lg font-bold text-foreground">{cityConfig.cityName}</span>
+            <span className="block font-heading text-lg font-bold text-foreground">{city.cityName}</span>
             <span className="block text-xs text-muted-foreground">Newsroom & Community Hub</span>
           </span>
         </Link>
@@ -76,7 +78,7 @@ export function SiteHeader() {
           <ul className="flex flex-wrap gap-1">
             {links.map((l) => (
               <li key={l.to}>
-                <Link to={l.to} activeOptions={{ exact: l.to === "/" }} className="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground data-[status=active]:bg-secondary data-[status=active]:text-secondary-foreground">
+                <Link to={l.to} params={l.params} activeOptions={{ exact: l.to === "/$city" }} className="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground data-[status=active]:bg-secondary data-[status=active]:text-secondary-foreground">
                   {l.label}
                 </Link>
               </li>
@@ -86,9 +88,9 @@ export function SiteHeader() {
         <div className="ml-auto flex items-center gap-2">
           <label htmlFor="lang" className="sr-only">{t("lang.label")}</label>
           <select id="lang" value={state.lang} onChange={(e) => update((s) => ({ ...s, lang: e.target.value as "en" | "es" }))} className="h-11 rounded-md border border-input bg-background px-2 text-sm">
-            {cityConfig.languages.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
+            {city.languages.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
           </select>
-          <Link to="/admin" className="inline-flex h-11 items-center rounded-md border px-3 text-sm font-medium hover:bg-muted">{t("nav.staff")}</Link>
+          <Link to="/$city/admin" params={{ city: city.slug }} className="inline-flex h-11 items-center rounded-md border px-3 text-sm font-medium hover:bg-muted">{t("nav.staff")}</Link>
         </div>
       </div>
     </header>
@@ -96,19 +98,21 @@ export function SiteHeader() {
 }
 
 export function SiteFooter() {
+  const city = useCity();
   return (
     <footer className="no-print mt-16 border-t bg-card">
       <div className="mx-auto grid max-w-6xl gap-6 px-4 py-10 text-sm text-muted-foreground sm:grid-cols-3">
         <div>
-          <p className="font-heading font-semibold text-foreground">{cityConfig.cityName}</p>
-          <p>{cityConfig.contact.address}</p>
-          <p>{cityConfig.contact.phone} · <a className="underline" href={`mailto:${cityConfig.contact.email}`}>{cityConfig.contact.email}</a></p>
+          <p className="font-heading font-semibold text-foreground">{city.cityName}</p>
+          <p>{city.contact.address}</p>
+          <p>{city.contact.phone} · <a className="underline" href={`mailto:${city.contact.email}`}>{city.contact.email}</a></p>
         </div>
         <ul className="space-y-1">
-          <li><Link className="underline" to="/archive">Public communications archive</Link></li>
-          <li><Link className="underline" to="/subscribe">Subscription center</Link></li>
+          <li><Link className="underline" to="/$city/archive" params={{ city: city.slug }}>Public communications archive</Link></li>
+          <li><Link className="underline" to="/$city/subscribe" params={{ city: city.slug }}>Subscription center</Link></li>
           <li><Link className="underline" to="/security">Security & accessibility</Link></li>
-          <li><a className="underline" href="/feed.json">JSON feed</a> · <a className="underline" href="/rss.xml">RSS</a></li>
+          <li><Link className="underline" to="/$city/admin" params={{ city: city.slug }}>Staff sign-in</Link></li>
+          <li><a className="underline" href={`/${city.slug}/feed.json`}>JSON feed</a> · <a className="underline" href={`/${city.slug}/rss.xml`}>RSS</a></li>
         </ul>
         <div><CommonWireLogo /><p className="mt-2">Powered by CommonWire, free and open-source (MIT) municipal communications software. Built to meet WCAG 2.1 AA.</p></div>
       </div>

@@ -1,6 +1,5 @@
-import { cityConfig } from "@/city.config";
 export function pageHead(title: string, description: string, noindex = false) {
-  const t = `${title} · ${cityConfig.cityName}`;
+  const t = `${title} · CommonWire`;
   return {
     meta: [
       { title: t }, { name: "description", content: description },

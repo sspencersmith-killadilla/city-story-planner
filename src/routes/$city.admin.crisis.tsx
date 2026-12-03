@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Siren } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { cityConfig } from "@/city.config";
+import { useCity } from "@/lib/city-context";
 import { fmtDate } from "@/components/civic/PostCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,9 +12,10 @@ import { condenseSms, download } from "@/lib/civic-logic";
 import { newId, useCivic } from "@/lib/store";
 import type { Severity } from "@/lib/types";
 
-export const Route = createFileRoute("/admin/crisis")({ component: Crisis });
+export const Route = createFileRoute("/$city/admin/crisis")({ component: Crisis });
 
 function Crisis() {
+  const city = useCity();
   const { state, update, user, log, archive } = useCivic();
   const navigate = useNavigate();
   const [sev, setSev] = useState<Severity>("advisory");
@@ -35,9 +36,9 @@ function Crisis() {
   const startFromTemplate = (hid: string) => {
     const h = state.holding.find((x) => x.id === hid)!;
     const id = newId("p");
-    update((s) => ({ ...s, posts: [{ id, slug: "", title: h.title, summary: h.body, body: h.body, heroImage: "", heroAlt: "", department: "communications", audiences: ["residents", "businesses", "visitors"], publishedAt: null, updatedAt: new Date().toISOString(), status: "draft", authorId: user.id, attachments: [], sms: condenseSms(h.title, h.body, ""), emailSubject: h.title, social: { x: h.body.slice(0, 270), facebook: h.body, instagram: h.body, nextdoor: h.body }, segments: { neighborhoods: [], topics: cityConfig.activeDepartments.map((d) => d.id) }, translations: {}, versions: [] }, ...s.posts] }));
+    update((s) => ({ ...s, posts: [{ id, slug: "", title: h.title, summary: h.body, body: h.body, heroImage: "", heroAlt: "", department: "communications", audiences: ["residents", "businesses", "visitors"], publishedAt: null, updatedAt: new Date().toISOString(), status: "draft", authorId: user.id, attachments: [], sms: condenseSms(h.title, h.body, ""), emailSubject: h.title, social: { x: h.body.slice(0, 270), facebook: h.body, instagram: h.body, nextdoor: h.body }, segments: { neighborhoods: [], topics: city.activeDepartments.map((d) => d.id) }, translations: {}, versions: [] }, ...s.posts] }));
     log("started from holding statement", h.title);
-    navigate({ to: "/admin/composer", search: { id } });
+    navigate({ to: "/$city/admin/composer", params: { city: city.slug }, search: { id } });
   };
   const sel = "h-9 w-full rounded-md border border-input bg-background px-2 text-sm";
   return (

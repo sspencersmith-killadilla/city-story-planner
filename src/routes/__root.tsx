@@ -12,9 +12,6 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { cityConfig } from "@/city.config";
-import { CivicStoreProvider } from "@/lib/store";
-import { AlertBanner, SiteFooter, SiteHeader } from "@/components/civic/SiteChrome";
 import { Toaster } from "@/components/ui/sonner";
 
 function NotFoundComponent() {
@@ -85,11 +82,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: `${cityConfig.cityName} Newsroom · CommonWire` },
-      { name: "description", content: "Official news, alerts, events and public records from the city." },
+      { title: "CommonWire · Open-source municipal communications" },
+      { name: "description", content: "Free, open-source platform for city news, alerts, marketing plans and public records." },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: `${cityConfig.cityName} Newsroom` },
-      { property: "og:description", content: "Official news, alerts, events and public records from the city." },
+      { property: "og:title", content: "CommonWire" },
+      { property: "og:description", content: "Free, open-source platform for city news, alerts, marketing plans and public records." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
@@ -103,8 +100,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" },
-      { rel: "alternate", type: "application/rss+xml", title: "City news RSS", href: "/rss.xml" },
-    ],
+          ],
   }),
   shellComponent: RootShell,
   component: RootComponent,
@@ -118,7 +114,7 @@ function RootShell({ children }: { children: ReactNode }) {
       <head>
         <HeadContent />
       </head>
-      <body style={{ ["--primary" as string]: cityConfig.colors.primary, ["--ring" as string]: cityConfig.colors.primary, ["--emergency" as string]: cityConfig.colors.emergencyAccent, ["--accent-foreground" as string]: cityConfig.colors.secondary }}>
+      <body>
         {children}
         <Scripts />
       </body>
@@ -132,16 +128,9 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <CivicStoreProvider>
-        <a href="#main" className="sr-only z-50 rounded-md bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:absolute focus:left-4 focus:top-4">Skip to main content</a>
-        <AlertBanner />
-        <SiteHeader />
-        <main id="main" tabIndex={-1} className="outline-hidden">
-          <Outlet />
-        </main>
-        <SiteFooter />
-        <Toaster />
-      </CivicStoreProvider>
+      <a href="#main" className="sr-only z-50 rounded-md bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:absolute focus:left-4 focus:top-4">Skip to main content</a>
+      <Outlet />
+      <Toaster />
     </QueryClientProvider>
   );
 }

@@ -7,6 +7,7 @@ const departmentIds = ["parks", "public-works", "council", "public-safety", "eco
 export const subscribe = createServerFn({ method: "POST" })
   .inputValidator((d) =>
     z.object({
+      cityId: z.string().uuid(),
       channel: z.enum(["email", "sms"]),
       contact: z.string().trim().min(5).max(120),
       topics: z.array(z.enum(departmentIds)).min(1).max(10),
@@ -18,15 +19,16 @@ export const subscribe = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: row, error } = await supabaseAdmin
       .from("subscribers")
-      .insert({ channel: data.channel, contact: data.contact, topics: data.topics, zones: data.zones, consent_text: data.consentText, status: "pending" })
+      .insert({ city_id: data.cityId, channel: data.channel, contact: data.contact, topics: data.topics, zones: data.zones, consent_text: data.consentText, status: "pending" })
       .select("token")
       .single();
     if (error || !row) {
       console.error("subscribe failed", error);
-      return { ok: false as const, token: null };
+      return { ok: false as const, token: null, confirmationSent: false };
     }
-    // Delivery of the confirmation message happens through the configured provider adapter (src/lib/delivery).
-    return { ok: true as const, token: row.token };
+    const { sendConfirmation } = await import("./delivery/service.server");
+    const sent = await sendConfirmation(data.cityId, data.channel, data.contact, row.token).catch(() => false);
+    return { ok: true as const, token: row.token, confirmationSent: sent };
   });
 
 export const confirmSubscription = createServerFn({ method: "POST" })
@@ -67,40 +69,29 @@ export const getSharedPlan = createServerFn({ method: "GET" })
     return { planJson: row?.data ? JSON.stringify(row.data) : null };
   });
 
-async function assertPublisher(supabase: { rpc: (fn: "has_role", args: { _user_id: string; _role: "publisher" }) => PromiseLike<{ data: boolean | null }> }, userId: string) {
-  const { data } = await supabase.rpc("has_role", { _user_id: userId, _role: "publisher" });
-  if (!data) throw new Error("Only publishers can manage staff roles");
-}
-
-export const listStaff = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    await assertPublisher(context.supabase, context.userId);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: roles } = await supabaseAdmin.from("user_roles").select("user_id, role");
-    const { data: users } = await supabaseAdmin.auth.admin.listUsers({ perPage: 200 });
-    return (users?.users ?? []).map((u) => ({ id: u.id, email: u.email ?? "", roles: (roles ?? []).filter((r) => r.user_id === u.id).map((r) => r.role) }));
-  });
-
-export const setStaffRole = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ userId: z.string().uuid(), role: z.enum(["drafter", "reviewer", "publisher"]) }).parse(d))
-  .handler(async ({ data, context }) => {
-    await assertPublisher(context.supabase, context.userId);
-    if (data.userId === context.userId && data.role !== "publisher") throw new Error("You can't remove your own publisher role");
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    await supabaseAdmin.from("user_roles").delete().eq("user_id", data.userId);
-    const { error } = await supabaseAdmin.from("user_roles").insert({ user_id: data.userId, role: data.role });
-    if (error) throw new Error("Could not update role");
-    return { ok: true };
-  });
-
 export const getPublicMeta = createServerFn({ method: "GET" })
-  .inputValidator((d) => z.object({ collection: z.enum(["posts", "campaigns"]), slug: z.string().min(1).max(120) }).parse(d))
+  .inputValidator((d) => z.object({ city: z.string().min(1).max(60), collection: z.enum(["posts", "campaigns"]), slug: z.string().min(1).max(120) }).parse(d))
   .handler(async ({ data }) => {
     const { publicClient } = await import("./server-public.server");
     const field = data.collection === "posts" ? "data->>slug" : "id";
-    const { data: row } = await publicClient().from("civic_docs").select("data").eq("collection", data.collection).eq(field, data.slug).maybeSingle();
+    const client = publicClient();
+    const { data: city } = await client.from("cities").select("id").eq("slug", data.city).maybeSingle();
+    if (!city) return null;
+    const { data: row } = await client.from("civic_docs").select("data").eq("city_id", city.id).eq("collection", data.collection).eq(field, data.slug).maybeSingle();
     const d = (row?.data ?? null) as { title?: string; summary?: string; tagline?: string; heroImage?: string } | null;
     return d ? { title: d.title ?? "", description: d.summary ?? d.tagline ?? "" } : null;
   });
+
+export const getCity = createServerFn({ method: "GET" })
+  .inputValidator((d) => z.object({ slug: z.string().min(1).max(60) }).parse(d))
+  .handler(async ({ data }) => {
+    const { publicClient } = await import("./server-public.server");
+    const { data: row } = await publicClient().from("cities").select("id,slug,name,config").eq("slug", data.slug.toLowerCase()).maybeSingle();
+    return row ? { id: row.id, slug: row.slug, configJson: JSON.stringify(row.config) } : null;
+  });
+
+export const listCities = createServerFn({ method: "GET" }).handler(async () => {
+  const { publicClient } = await import("./server-public.server");
+  const { data } = await publicClient().from("cities").select("slug,name,config").order("name");
+  return (data ?? []).map((c) => ({ slug: c.slug, name: c.name, sealUrl: String((c.config as { sealUrl?: string })?.sealUrl ?? "") }));
+});

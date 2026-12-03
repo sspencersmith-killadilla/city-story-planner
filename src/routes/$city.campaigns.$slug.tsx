@@ -2,7 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Share2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { departmentName } from "@/city.config";
+import { deptName } from "@/city.config";
+import { useCity } from "@/lib/city-context";
 import { PostCard, Prose } from "@/components/civic/PostCard";
 import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/head";
@@ -10,20 +11,21 @@ import { getPublicMeta } from "@/lib/civic.functions";
 import { useCivic } from "@/lib/store";
 import { EventCard } from "@/components/civic/EventCard";
 
-export const Route = createFileRoute("/campaigns/$slug")({
-  loader: ({ params }) => getPublicMeta({ data: { collection: "campaigns", slug: params.slug } }),
+export const Route = createFileRoute("/$city/campaigns/$slug")({
+  loader: ({ params }) => getPublicMeta({ data: { city: params.city, collection: "campaigns", slug: params.slug } }),
   head: ({ loaderData }) => pageHead(loaderData?.title ?? "Campaign", loaderData?.description ?? "City campaign", !loaderData),
   component: CampaignPage,
 });
 
 function CampaignPage() {
+  const city = useCity();
   const { slug } = Route.useParams();
   const { state, ready, submitFeedback } = useCivic();
   const c = state.campaigns.find((x) => x.slug === slug);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [sent, setSent] = useState(false);
   if (!ready) return <p className="mx-auto max-w-3xl px-4 py-16 text-muted-foreground" role="status">Loading…</p>;
-  if (!c) return <div className="mx-auto max-w-3xl px-4 py-16"><h1 className="text-2xl font-bold">Campaign not found</h1><Link to="/" className="underline">Back to the newsroom</Link></div>;
+  if (!c) return <div className="mx-auto max-w-3xl px-4 py-16"><h1 className="text-2xl font-bold">Campaign not found</h1><Link to="/$city" params={{ city: city.slug }} className="underline">Back to the newsroom</Link></div>;
   const posts = state.posts.filter((p) => p.campaignSlug === slug && p.status === "published");
   const events = state.events.filter((e) => e.campaignSlug === slug);
   const share = async () => {
@@ -36,7 +38,7 @@ function CampaignPage() {
       <section className="relative isolate overflow-hidden bg-primary text-primary-foreground">
         <img src={c.heroImage} alt={c.heroAlt} className="absolute inset-0 -z-10 size-full object-cover opacity-30" fetchPriority="high" />
         <div className="mx-auto max-w-5xl px-4 py-20">
-          <p className="text-sm font-semibold uppercase tracking-wider">{departmentName(c.department)} campaign</p>
+          <p className="text-sm font-semibold uppercase tracking-wider">{deptName(city, c.department)} campaign</p>
           <h1 className="mt-2 max-w-3xl text-4xl font-extrabold sm:text-5xl">{c.title}</h1>
           <p className="mt-4 max-w-2xl text-xl">{c.tagline}</p>
           <Button onClick={share} variant="secondary" className="mt-6 h-11"><Share2 aria-hidden />Share this page</Button>

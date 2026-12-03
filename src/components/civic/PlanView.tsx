@@ -1,4 +1,5 @@
-import { departmentName } from "@/city.config";
+import { deptName } from "@/city.config";
+import { useCityOrDefault } from "@/lib/city-context";
 import { fmtDate } from "./PostCard";
 import type { MarketingPlan } from "@/lib/types";
 
@@ -6,12 +7,13 @@ const money = (n: number) => n.toLocaleString("en-US", { style: "currency", curr
 export const templateLabel = { annual: "Annual communications plan", crisis: "Crisis communications plan", bond: "Bond / budget campaign plan", campaign: "Campaign plan" } as const;
 
 export function PlanView({ plan }: { plan: MarketingPlan }) {
+  const city = useCityOrDefault();
   const spent = plan.tactics.reduce((n, t) => n + t.cost, 0);
   const H = ({ id, children }: { id: string; children: string }) => <h2 id={id} className="text-xl font-bold">{children}</h2>;
   return (
     <div className="space-y-8">
       <header>
-        <p className="text-sm font-semibold text-accent-foreground">{departmentName(plan.department)} · {templateLabel[plan.template]}</p>
+        <p className="text-sm font-semibold text-accent-foreground">{deptName(city, plan.department)} · {templateLabel[plan.template]}</p>
         <h1 className="mt-1 text-3xl font-extrabold">{plan.title}</h1>
         {plan.summary && <p className="mt-2 text-lg text-muted-foreground">{plan.summary}</p>}
         <p className="mt-1 text-sm text-muted-foreground">Last updated {fmtDate(plan.updatedAt)}</p>
